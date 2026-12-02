@@ -94,6 +94,7 @@
             position: relative;
             width: 100%;
             height: 100vh;
+            height: 100dvh;
             overflow: hidden;
             background-color: var(--bg-solid, #1a2f26);
             background:
@@ -976,7 +977,8 @@
         }
 
         #dialog-overlay,
-        #export-overlay {
+        #export-overlay,
+        #share-overlay {
             position: fixed;
             top: 0;
             left: 0;
@@ -985,7 +987,7 @@
             background: rgba(11, 17, 32, 0.7);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            z-index: 9999;
+            z-index: 10000001;
             display: none;
             justify-content: center;
             align-items: center;
@@ -1010,13 +1012,15 @@
         }
 
         #dialog-overlay.active,
-        #export-overlay.active {
+        #export-overlay.active,
+        #share-overlay.active {
             display: flex;
             opacity: 1;
         }
 
         #dialog-overlay.active .dialog,
-        #export-overlay.active .dialog {
+        #export-overlay.active .dialog,
+        #share-overlay.active .dialog {
             transform: translateY(0) scale(1);
         }
 
@@ -1073,10 +1077,822 @@
             background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
         }
 
+        .export-dialog {
+            max-width: 430px;
+            max-height: 92dvh;
+            overflow-y: auto;
+            padding: 20px 20px 18px;
+            text-align: left;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .export-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .export-header h3 {
+            margin: 0 0 4px 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: #f8fafc;
+        }
+
+        .export-subtitle {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        .export-close-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .export-close-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+        }
+
+        .export-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .export-option-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            color: #f8fafc;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .export-option-card:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .export-option-card:active {
+            transform: translateY(0);
+        }
+
+        .export-option-card.is-blue:hover {
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.14);
+        }
+
+        .export-option-card.is-red:hover {
+            border-color: rgba(244, 63, 94, 0.45);
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.14);
+        }
+
+        .export-option-card.is-green:hover {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.14);
+        }
+
+        .export-option-card.is-purple:hover {
+            border-color: rgba(168, 85, 247, 0.45);
+            box-shadow: 0 8px 24px rgba(168, 85, 247, 0.14);
+        }
+
+        .export-icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .export-option-card.is-blue .export-icon-badge {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+        }
+
+        .export-option-card.is-red .export-icon-badge {
+            background: rgba(244, 63, 94, 0.16);
+            color: #fb7185;
+        }
+
+        .export-option-card.is-green .export-icon-badge {
+            background: rgba(16, 185, 129, 0.16);
+            color: #34d399;
+        }
+
+        .export-option-card.is-purple .export-icon-badge {
+            background: rgba(168, 85, 247, 0.16);
+            color: #c084fc;
+        }
+
+        .export-option-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .export-option-title {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 2px;
+        }
+
+        .export-option-desc {
+            display: block;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            line-height: 1.35;
+        }
+
+        .export-format-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #cbd5e1;
+            flex-shrink: 0;
+        }
+
+        .export-footer {
+            margin-top: 16px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .export-footer .btn-cancel {
+            width: 100%;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+        .export-backup-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .export-backup-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 10px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .export-backup-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(52, 211, 153, 0.4);
+            color: #ffffff;
+        }
+
+        .share-board-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 10px;
+        }
+
+        .share-board-pill.is-green {
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.32);
+        }
+
+        .share-board-pill.is-black {
+            background: rgba(148, 163, 184, 0.16);
+            color: #e2e8f0;
+            border: 1px solid rgba(148, 163, 184, 0.32);
+        }
+
+        .share-board-pill.is-white {
+            background: rgba(56, 189, 248, 0.16);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.32);
+        }
+
+        .share-scope-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding: 4px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .share-scope-btn {
+            flex: 1;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 8px 10px;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .share-scope-btn.active {
+            background: rgba(168, 85, 247, 0.24);
+            color: #f8fafc;
+            box-shadow: inset 0 0 0 1px rgba(192, 132, 252, 0.4);
+        }
+
+        .share-link-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .share-url-input {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            border-radius: 12px;
+            padding: 11px 12px;
+            font-family: inherit;
+            font-size: 0.84rem;
+            outline: none;
+        }
+
+        .share-url-input:focus {
+            border-color: rgba(192, 132, 252, 0.6);
+        }
+
+        .share-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.76rem;
+            color: #94a3b8;
+        }
+
+        .share-size-badge {
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .share-size-badge.is-ok {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.14);
+        }
+
+        .share-size-badge.is-warn {
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.14);
+        }
+
+        .share-actions-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .share-primary-btn {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.35);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .share-primary-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 22px rgba(139, 92, 246, 0.45);
+        }
+
+        .share-primary-btn.is-copied {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .share-secondary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .share-secondary-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .lb-share-toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translate(-50%, -16px);
+            background: rgba(15, 23, 42, 0.92);
+            color: #f8fafc;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(12px);
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            z-index: 10000001;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .lb-share-toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .lb-readonly-banner {
+            position: fixed;
+            top: 22px;
+            left: 22px;
+            z-index: 1000000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 10px 7px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(192, 132, 252, 0.35);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            color: #f8fafc;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+
+        .lb-readonly-banner.nudge {
+            animation: lbRoPulse 0.45s ease;
+        }
+
+        @keyframes lbRoPulse {
+            0%, 100% { transform: scale(1); border-color: rgba(192, 132, 252, 0.35); }
+            50% { transform: scale(1.03); border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 24px rgba(251, 191, 36, 0.3); }
+        }
+
+        .lb-ro-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #c084fc;
+            box-shadow: 0 0 8px #c084fc;
+            flex-shrink: 0;
+        }
+
+        .lb-ro-text {
+            color: #cbd5e1;
+        }
+
+        .lb-ro-text strong {
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .lb-ro-btn-primary {
+            border: none;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            cursor: pointer;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .lb-ro-btn-primary:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.08);
+        }
+
+        .lb-ro-btn-ghost {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: inherit;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            background: rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .lb-ro-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+        }
+
+        @media (max-width: 768px) {
+            .lb-readonly-banner {
+                top: 64px;
+                left: 50%;
+                transform: translateX(-50%);
+                max-width: calc(100vw - 20px);
+                gap: 7px;
+                padding: 6px 8px 6px 12px;
+                font-size: 0.76rem;
+                flex-wrap: wrap;
+                justify-content: center;
+                white-space: normal;
+                border-radius: 16px;
+            }
+
+            .lb-readonly-banner.nudge {
+                animation: lbRoPulseMobile 0.45s ease;
+            }
+
+            @keyframes lbRoPulseMobile {
+                0%, 100% { transform: translateX(-50%) scale(1); }
+                50% { transform: translateX(-50%) scale(1.03); border-color: rgba(251, 191, 36, 0.85); }
+            }
+        }
+
+        @media (max-width: 480px) {
+            .share-actions-row {
+                flex-wrap: wrap;
+            }
+
+            main h1 {
+                font-size: 2.15rem;
+            }
+
+            footer a {
+                display: inline-block;
+                margin: 4px 10px;
+            }
+        }
+
+        body.lb-readonly #board-canvas,
+        body.lb-readonly #dust-canvas {
+            cursor: default !important;
+        }
+
+        body.lb-readonly #btn-add-slide {
+            display: none !important;
+        }
+
+        body.lb-readonly #btn-chalk,
+        body.lb-readonly #btn-eraser,
+        body.lb-readonly #btn-undo,
+        body.lb-readonly #btn-redo,
+        body.lb-readonly #btn-clear {
+            opacity: 0.45;
+        }
+
         .btn-cancel:hover {
             background: rgba(255, 255, 255, 0.1);
             border-color: rgba(255, 255, 255, 0.2);
             transform: translateY(-2px);
+        }
+
+        .lb-welcome-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(11, 17, 32, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            z-index: 10000002;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            transition: opacity 0.28s ease;
+        }
+
+        .lb-welcome-overlay.active {
+            opacity: 1;
+        }
+
+        .lb-welcome-modal {
+            width: 100%;
+            max-width: 640px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 22px;
+            padding: 20px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            box-sizing: border-box;
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+        }
+
+        .lb-welcome-overlay.active .lb-welcome-modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .lb-welcome-board-banner {
+            border-radius: 16px;
+            padding: 20px 20px 18px;
+            margin-bottom: 16px;
+            border: 4px solid #5c3a21;
+            background: radial-gradient(circle at 30% 20%, #244336 0%, #102019 100%);
+            box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .lb-welcome-modal.is-whiteboard .lb-welcome-board-banner {
+            border: 4px solid #cbd5e1;
+            background: radial-gradient(circle at 30% 20%, #ffffff 0%, #e2e8f0 100%);
+            box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.1), 0 6px 18px rgba(0, 0, 0, 0.2);
+        }
+
+        .lb-welcome-banner-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .lb-welcome-pill {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+        }
+
+        .lb-welcome-modal.is-whiteboard .lb-welcome-pill {
+            background: rgba(15, 23, 42, 0.08);
+            color: #0f172a;
+            border-color: rgba(15, 23, 42, 0.16);
+        }
+
+        .lb-welcome-modal.is-whiteboard .export-close-btn {
+            background: rgba(15, 23, 42, 0.08);
+            border-color: rgba(15, 23, 42, 0.14);
+            color: #334155;
+        }
+
+        .lb-welcome-board-banner h2 {
+            margin: 0 0 6px 0;
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #f8fafc;
+        }
+
+        .lb-welcome-modal.is-whiteboard .lb-welcome-board-banner h2 {
+            color: #0f172a;
+        }
+
+        .lb-welcome-lead {
+            margin: 0;
+            font-size: 0.92rem;
+            line-height: 1.45;
+            color: #cbd5e1;
+        }
+
+        .lb-welcome-modal.is-whiteboard .lb-welcome-lead {
+            color: #475569;
+        }
+
+        .lb-welcome-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .lb-welcome-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 13px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-sizing: border-box;
+            min-width: 0;
+        }
+
+        .lb-welcome-card-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lb-welcome-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .lb-welcome-icon.is-emerald { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+        .lb-welcome-icon.is-sky { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+        .lb-welcome-icon.is-rose { background: rgba(244, 63, 94, 0.16); color: #fb7185; }
+        .lb-welcome-icon.is-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+
+        .lb-welcome-card-body h4 {
+            margin: 0 0 3px 0;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .lb-welcome-card-body p {
+            margin: 0;
+            font-size: 0.79rem;
+            line-height: 1.4;
+            color: #94a3b8;
+        }
+
+        .lb-welcome-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .lb-welcome-shortcuts {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .lb-welcome-shortcuts b {
+            color: #e2e8f0;
+        }
+
+        .lb-welcome-start-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 22px;
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .lb-welcome-start-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45);
+        }
+
+        @media (max-width: 580px) {
+            .lb-welcome-overlay {
+                padding: 10px;
+            }
+
+            .lb-welcome-modal {
+                padding: 12px;
+                border-radius: 18px;
+                max-height: 94dvh;
+            }
+
+            .lb-welcome-board-banner {
+                padding: 12px 12px 11px;
+                margin-bottom: 10px;
+                border-width: 3px;
+            }
+
+            .lb-welcome-banner-top {
+                margin-bottom: 6px;
+            }
+
+            .lb-welcome-pill {
+                font-size: 0.63rem;
+                padding: 3px 8px;
+            }
+
+            .lb-welcome-board-banner h2 {
+                font-size: 1.15rem;
+                margin-bottom: 4px;
+            }
+
+            .lb-welcome-lead {
+                font-size: 0.82rem;
+                line-height: 1.35;
+            }
+
+            .lb-welcome-grid {
+                grid-template-columns: 1fr;
+                gap: 7px;
+                margin-bottom: 10px;
+            }
+
+            .lb-welcome-card {
+                padding: 9px 10px;
+                gap: 10px;
+            }
+
+            .lb-welcome-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .lb-welcome-card-body h4 {
+                font-size: 0.84rem;
+            }
+
+            .lb-welcome-card-body p {
+                font-size: 0.74rem;
+                line-height: 1.3;
+            }
+
+            .lb-welcome-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .lb-welcome-shortcuts {
+                display: none;
+            }
+
+            .lb-welcome-start-btn {
+                width: 100%;
+                padding: 10px 16px;
+                text-align: center;
+            }
         }
 
         /* Wood Frame Styles */
@@ -1213,7 +2029,10 @@
     }
     </script>
     <script src="../lib/jszip.min.js"></script>
-    <script src="../lib/jspdf.umd.min.js"></script> <!-- Slide Navigator CSS -->
+    <script src="../lib/jspdf.umd.min.js"></script>
+    <script src="../lib/board-share.js"></script>
+    <script src="../lib/board-welcome.js"></script>
+    <script src="../lib/board-extras.js"></script> <!-- Slide Navigator CSS -->
     <style>
         /* --- SLIDE NAVIGATOR --- */
         #slide-navigator {
@@ -1296,6 +2115,29 @@
         .slide-thumb.active {
             border-color: #34d399;
             transform: scale(1.1);
+        }
+
+        .slide-thumb.drag-over {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.45);
+        }
+
+        .slide-thumb-label {
+            position: absolute;
+            left: 2px;
+            right: 2px;
+            bottom: 2px;
+            padding: 1px 4px;
+            border-radius: 4px;
+            background: rgba(15, 23, 42, 0.82);
+            color: #f8fafc;
+            font-size: 9px;
+            font-weight: 600;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            pointer-events: none;
         }
 
         .slide-menu-container {
@@ -1664,6 +2506,21 @@
                 <span class="switch-text-short">Whiteboard →</span>
             </a>
             <div class="sep" style="height: 18px; margin: 0 2px;"></div>
+            <button class="tool-btn" id="btn-share-top" title="Share Board Link"
+                style="padding: 6px 10px; font-weight: 600; color: #c4b5fd; white-space: nowrap;">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                    <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z" />
+                </svg>
+                <span class="switch-text-full">Share</span>
+            </button>
+            <div class="sep" style="height: 18px; margin: 0 2px;"></div>
+            <button class="tool-btn" id="btn-help-top" title="Board Guide & Shortcuts" aria-label="Board Guide & Shortcuts"
+                style="padding: 6px 8px; color: #cbd5e1;">
+                <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
+                </svg>
+            </button>
+            <div class="sep" style="height: 18px; margin: 0 2px;"></div>
             <button class="tool-btn" id="btn-fullscreen" title="Fullscreen (F)">
                 <svg class="icon" viewBox="0 0 24 24">
                     <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
@@ -1691,15 +2548,134 @@
     </div>
 
     <div id="export-overlay">
-        <div class="dialog">
-            <h3 style="margin-bottom:12px;">Export Boards</h3>
-            <div class="dialog-btns" style="flex-direction:column; gap:10px;">
-                <button id="btn-export-pdf" class="btn-confirm" style="width:100%;">Download as Multiple-Page
-                    PDF</button>
-                <button id="btn-export-zip" class="btn-confirm"
-                    style="width:100%; background:linear-gradient(135deg, #10b981 0%, #059669 100%);">Download as Image
-                    ZIP</button>
-                <button id="export-cancel" class="btn-cancel" style="width:100%; margin-top:8px;">Cancel</button>
+        <div class="dialog export-dialog" role="dialog" aria-modal="true" aria-labelledby="export-title">
+            <div class="export-header">
+                <div>
+                    <h3 id="export-title">Export Board</h3>
+                    <p id="export-subtitle" class="export-subtitle">Choose a format to download</p>
+                </div>
+                <button id="export-close-x" class="export-close-btn" type="button" aria-label="Close export dialog">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="export-options">
+                <button id="btn-export-current" class="export-option-card is-blue" type="button">
+                    <span class="export-icon-badge" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="3"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <path d="M21 15l-5-5L5 21"/>
+                        </svg>
+                    </span>
+                    <span class="export-option-text">
+                        <span class="export-option-title">Current Frame</span>
+                        <span id="export-current-desc" class="export-option-desc">Save the active board as a PNG image</span>
+                    </span>
+                    <span class="export-format-tag">PNG</span>
+                </button>
+
+                <button id="btn-export-pdf" class="export-option-card is-red" type="button">
+                    <span class="export-icon-badge" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6"/>
+                            <path d="M8 13h8M8 17h5"/>
+                        </svg>
+                    </span>
+                    <span class="export-option-text">
+                        <span class="export-option-title">Multi-Page PDF</span>
+                        <span id="export-pdf-desc" class="export-option-desc">Combine all frames into one document</span>
+                    </span>
+                    <span class="export-format-tag">PDF</span>
+                </button>
+
+                <button id="btn-export-zip" class="export-option-card is-green" type="button">
+                    <span class="export-icon-badge" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                    </span>
+                    <span class="export-option-text">
+                        <span class="export-option-title">All Frames Archive</span>
+                        <span id="export-zip-desc" class="export-option-desc">Download all frames as separate PNGs</span>
+                    </span>
+                    <span class="export-format-tag">ZIP</span>
+                </button>
+
+                <button id="btn-export-share" class="export-option-card is-purple" type="button">
+                    <span class="export-icon-badge" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="18" cy="5" r="3"/>
+                            <circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                        </svg>
+                    </span>
+                    <span class="export-option-text">
+                        <span class="export-option-title">Share Link</span>
+                        <span class="export-option-desc">Encode drawing state into a shareable URL</span>
+                    </span>
+                    <span class="export-format-tag">URL</span>
+                </button>
+            </div>
+            <div class="export-backup-row">
+                <button id="btn-export-lboard" class="export-backup-btn" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    <span>Save .lboard</span>
+                </button>
+                <button id="btn-import-lboard" class="export-backup-btn" type="button">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="17 8 12 3 7 8"/>
+                        <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                    <span>Restore .lboard</span>
+                </button>
+            </div>
+            <div class="export-footer">
+                <button id="export-cancel" class="btn-cancel" type="button">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="share-overlay">
+        <div class="dialog export-dialog" role="dialog" aria-modal="true" aria-labelledby="share-title">
+            <div class="export-header">
+                <div>
+                    <span id="share-board-pill" class="share-board-pill is-green">Greenboard</span>
+                    <h3 id="share-title">Share Greenboard</h3>
+                    <p id="share-subtitle" class="export-subtitle">Share your drawing as a self-contained link</p>
+                </div>
+                <button id="share-close-x" class="export-close-btn" type="button" aria-label="Close share dialog">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="share-scope-row" class="share-scope-row" style="display: none;">
+                <button id="share-scope-current" class="share-scope-btn active" type="button">Current Frame</button>
+                <button id="share-scope-all" class="share-scope-btn" type="button">All Frames</button>
+            </div>
+            <div class="share-link-box">
+                <input id="share-url-input" class="share-url-input" type="text" readonly aria-label="Shareable board URL" />
+                <div class="share-meta-row">
+                    <span>Works offline/online • Encoded in URL</span>
+                    <span id="share-size-badge" class="share-size-badge">Ready</span>
+                </div>
+            </div>
+            <div class="share-actions-row">
+                <button id="btn-copy-share-link" class="share-primary-btn" type="button">Copy Link</button>
+                <button id="btn-native-share" class="share-secondary-btn" type="button" style="display: none;">Share…</button>
+                <button id="share-cancel" class="btn-cancel" type="button">Close</button>
             </div>
         </div>
     </div>
@@ -2364,6 +3340,7 @@
         function handlePointerDown(e) {
             if (e.target.closest && (e.target.closest('#toolbar') || e.target.closest('#palette-trigger') || e.target.closest('#stickynote-dock'))) return;
             if (e.target !== boardCanvas && e.target !== dustCanvas) return;
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
 
             // If a second pointer comes down, ignore it and continue drawing with the first finger
             if (activePointerId !== null) {
@@ -2468,26 +3445,85 @@
 
         function getActiveBoard() { return boards[currentBoardIndex]; }
 
+        function getStorageKeys(theme = currentTheme) {
+            const mode = theme === 'black' ? 'black' : 'green';
+            return {
+                boards: `learningboard_boards_state_${window.location.pathname}_${mode}`,
+                index: `learningboard_current_board_index_${window.location.pathname}_${mode}`
+            };
+        }
+
+        function persistBoardsNow(theme = currentTheme) {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly()) return;
+            try {
+                clearTimeout(autoSaveTimeout);
+                const keys = getStorageKeys(theme);
+                const toSave = boards.map(b => ({ id: b.id, name: b.name || '', dataUrl: b.dataUrl }));
+                localStorage.setItem(keys.boards, JSON.stringify(toSave));
+                localStorage.setItem(keys.index, currentBoardIndex);
+            } catch (e) {
+                console.warn("Local storage full or disabled.");
+            }
+        }
+
         function saveBoardsState() {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly()) return;
             clearTimeout(autoSaveTimeout);
-            autoSaveTimeout = setTimeout(() => {
-                try {
-                    const toSave = boards.map(b => ({ id: b.id, dataUrl: b.dataUrl }));
-                    localStorage.setItem('learningboard_boards_state' + window.location.pathname, JSON.stringify(toSave));
-                    localStorage.setItem('learningboard_current_board_index' + window.location.pathname, currentBoardIndex);
-                } catch (e) {
-                    console.warn("Local storage full or disabled.");
-                }
-            }, 1000);
+            autoSaveTimeout = setTimeout(() => persistBoardsNow(currentTheme), 1000);
+        }
+
+        let dragFromIndex = null;
+
+        function moveBoard(fromIndex, toIndex) {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
+            if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0 || fromIndex >= boards.length || toIndex >= boards.length) return;
+            const activeBoard = boards[currentBoardIndex];
+            const [moved] = boards.splice(fromIndex, 1);
+            boards.splice(toIndex, 0, moved);
+            currentBoardIndex = Math.max(0, boards.indexOf(activeBoard));
+            renderThumbnails();
+            saveBoardsState();
         }
 
         function renderThumbnails() {
             const container = document.getElementById('slides-container');
             if (!container) return;
             container.innerHTML = '';
+            const isReadOnly = window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly();
             boards.forEach((board, index) => {
                 const dom = document.createElement('div');
                 dom.className = 'slide-thumb' + (index === currentBoardIndex ? ' active' : '');
+                dom.title = board.name || `Frame ${index + 1}`;
+                if (board.name) {
+                    const labelEl = document.createElement('span');
+                    labelEl.className = 'slide-thumb-label';
+                    labelEl.textContent = board.name;
+                    dom.appendChild(labelEl);
+                }
+                if (!isReadOnly && boards.length > 1) {
+                    dom.draggable = true;
+                    dom.ondragstart = (e) => {
+                        dragFromIndex = index;
+                        if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+                    };
+                    dom.ondragover = (e) => {
+                        if (dragFromIndex === null || dragFromIndex === index) return;
+                        e.preventDefault();
+                        dom.classList.add('drag-over');
+                    };
+                    dom.ondragleave = () => dom.classList.remove('drag-over');
+                    dom.ondrop = (e) => {
+                        e.preventDefault();
+                        dom.classList.remove('drag-over');
+                        const from = dragFromIndex;
+                        dragFromIndex = null;
+                        if (from !== null && from !== index) moveBoard(from, index);
+                    };
+                    dom.ondragend = () => {
+                        dragFromIndex = null;
+                        document.querySelectorAll('.slide-thumb.drag-over').forEach(el => el.classList.remove('drag-over'));
+                    };
+                }
                 if (board.dataUrl) {
                     dom.style.backgroundImage = `url(${board.thumbDataUrl || board.dataUrl})`;
                     const img = new Image();
@@ -2541,35 +3577,81 @@
                         globalMenu.innerHTML = '';
                         const rect = dotBtn.getBoundingClientRect();
 
-                        // Download Option
+                        // Download Option (supports blank/fresh frames too)
                         const downloadOpt = document.createElement('button');
                         downloadOpt.className = 'slide-menu-action';
                         downloadOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg> Download';
                         downloadOpt.onclick = async (ev) => {
                             ev.stopPropagation();
                             globalMenu.classList.remove('show');
-                            if (board.dataUrl && typeof getCompositeBoardDataURL === 'function') {
-                                const dataURL = await getCompositeBoardDataURL(board.dataUrl);
+                            if (typeof getCompositeBoardDataURL === 'function') {
+                                const src = (index === currentBoardIndex) ? boardCanvas.toDataURL() : (board.dataUrl || '');
+                                const dataURL = await getCompositeBoardDataURL(src);
                                 const link = document.createElement('a');
-                                link.download = `Slide_${index + 1}.png`;
+                                const baseName = window.LearningBoardExtras
+                                    ? window.LearningBoardExtras.sanitizeFilename(board.name, `Slide_${index + 1}`)
+                                    : `Slide_${index + 1}`;
+                                link.download = `${baseName}.png`;
                                 link.href = dataURL;
                                 link.click();
                             }
                         };
 
-                        // Delete Option
-                        const delOpt = document.createElement('button');
-                        if (boards.length > 1) {
-                            delOpt.className = 'slide-menu-delete';
-                            delOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> Delete';
-                            delOpt.onclick = (ev) => {
+                        const currentlyReadOnly = window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly();
+                        if (!currentlyReadOnly) {
+                            // Rename Option
+                            const renameOpt = document.createElement('button');
+                            renameOpt.className = 'slide-menu-action';
+                            renameOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg> Rename';
+                            renameOpt.onclick = (ev) => {
                                 ev.stopPropagation();
                                 globalMenu.classList.remove('show');
-                                deleteBoard(index);
+                                if (window.LearningBoardExtras) {
+                                    window.LearningBoardExtras.openRenameModal(board.name || '', `Frame ${index + 1}`, (newName) => {
+                                        board.name = newName;
+                                        renderThumbnails();
+                                        saveBoardsState();
+                                    });
+                                }
                             };
-                        }
+                            globalMenu.appendChild(renameOpt);
 
-                        if (boards.length > 1) globalMenu.appendChild(delOpt);
+                            if (index > 0) {
+                                const moveLeftOpt = document.createElement('button');
+                                moveLeftOpt.className = 'slide-menu-action';
+                                moveLeftOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg> Move Left';
+                                moveLeftOpt.onclick = (ev) => {
+                                    ev.stopPropagation();
+                                    globalMenu.classList.remove('show');
+                                    moveBoard(index, index - 1);
+                                };
+                                globalMenu.appendChild(moveLeftOpt);
+                            }
+
+                            if (index < boards.length - 1) {
+                                const moveRightOpt = document.createElement('button');
+                                moveRightOpt.className = 'slide-menu-action';
+                                moveRightOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg> Move Right';
+                                moveRightOpt.onclick = (ev) => {
+                                    ev.stopPropagation();
+                                    globalMenu.classList.remove('show');
+                                    moveBoard(index, index + 1);
+                                };
+                                globalMenu.appendChild(moveRightOpt);
+                            }
+
+                            if (boards.length > 1) {
+                                const delOpt = document.createElement('button');
+                                delOpt.className = 'slide-menu-delete';
+                                delOpt.innerHTML = '<svg style="width:16px;height:16px;fill:currentColor" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg> Delete';
+                                delOpt.onclick = (ev) => {
+                                    ev.stopPropagation();
+                                    globalMenu.classList.remove('show');
+                                    deleteBoard(index);
+                                };
+                                globalMenu.appendChild(delOpt);
+                            }
+                        }
                         globalMenu.appendChild(downloadOpt);
 
                         globalMenu.style.left = rect.left + 'px';
@@ -2620,13 +3702,15 @@
         }
 
         function addBoard() {
-            const newBoard = { id: Date.now(), dataUrl: '', history: [], redo: [] };
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
+            const newBoard = { id: Date.now(), name: '', dataUrl: '', history: [], redo: [] };
             boards.push(newBoard);
             switchBoard(boards.length - 1);
             saveBoardsState();
         }
 
         function deleteBoard(index) {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
             boards.splice(index, 1);
             if (currentBoardIndex >= index) currentBoardIndex = Math.max(0, currentBoardIndex - 1);
             switchBoard(currentBoardIndex);
@@ -2679,6 +3763,7 @@
         }
 
         function undo() {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
             const b = getActiveBoard();
             if (!b) return;
             if (b.history.length > 1) {
@@ -2697,6 +3782,7 @@
         }
 
         function redo() {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
             const b = getActiveBoard();
             if (!b) return;
             if (b.redo.length > 0) {
@@ -2709,25 +3795,46 @@
             renderThumbnails();
         }
 
-        function loadInitialSave() {
-            const savedStr = localStorage.getItem('learningboard_boards_state' + window.location.pathname);
+        function loadInitialSave(theme = currentTheme) {
+            const keys = getStorageKeys(theme);
+            let savedStr = localStorage.getItem(keys.boards);
+            let savedIndexStr = localStorage.getItem(keys.index);
+            const legacyKey = 'learningboard_boards_state' + window.location.pathname;
+            const legacyIndexKey = 'learningboard_current_board_index' + window.location.pathname;
             const legacySave = localStorage.getItem('learningboard_save'); // legacy
 
+            // One-time migration from shared /blackboard/ storage into active theme
+            if (!savedStr && !localStorage.getItem('learningboard_theme_migrated_v1')) {
+                const legacyBoards = localStorage.getItem(legacyKey);
+                if (legacyBoards) {
+                    savedStr = legacyBoards;
+                    savedIndexStr = localStorage.getItem(legacyIndexKey);
+                    localStorage.setItem(keys.boards, legacyBoards);
+                    if (savedIndexStr !== null) localStorage.setItem(keys.index, savedIndexStr);
+                }
+                localStorage.setItem('learningboard_theme_migrated_v1', '1');
+            }
+
+            boards = [];
             if (savedStr) {
                 try {
                     const loaded = JSON.parse(savedStr);
                     boards = loaded.map(b => ({
-                        id: b.id || Date.now(), dataUrl: b.dataUrl || '',
-                        history: b.dataUrl ? [b.dataUrl] : [], redo: []
+                        id: b.id || Date.now(),
+                        name: typeof b.name === 'string' ? b.name : '',
+                        dataUrl: b.dataUrl || '',
+                        history: b.dataUrl ? [b.dataUrl] : [],
+                        redo: []
                     }));
                 } catch (e) { }
-            } else if (legacySave) {
-                boards = [{ id: Date.now(), dataUrl: legacySave, history: [legacySave], redo: [] }];
+            } else if (legacySave && !localStorage.getItem('learningboard_legacy_migrated_v1')) {
+                boards = [{ id: Date.now(), name: '', dataUrl: legacySave, history: [legacySave], redo: [] }];
+                localStorage.setItem('learningboard_legacy_migrated_v1', '1');
             }
 
-            if (!boards || boards.length === 0) boards = [{ id: Date.now(), dataUrl: '', history: [], redo: [] }];
+            if (!boards || boards.length === 0) boards = [{ id: Date.now(), name: '', dataUrl: '', history: [], redo: [] }];
 
-            let savedIndex = parseInt(localStorage.getItem('learningboard_current_board_index' + window.location.pathname));
+            let savedIndex = parseInt(savedIndexStr);
             if (isNaN(savedIndex) || savedIndex < 0 || savedIndex >= boards.length) savedIndex = 0;
             currentBoardIndex = savedIndex;
             switchBoard(savedIndex);
@@ -2869,25 +3976,53 @@
             };
         });
 
-        let currentTheme = localStorage.getItem('learningboard_theme') || 'green';
-        if (currentTheme === 'black') {
-            document.body.classList.add('theme-black');
-            document.querySelector('.board-theme-btn.black').classList.add('active');
-            document.querySelector('.board-theme-btn.green').classList.remove('active');
+        const initialUrlTheme = new URLSearchParams(window.location.search).get('theme');
+        let currentTheme = (initialUrlTheme === 'black' || initialUrlTheme === 'green')
+            ? initialUrlTheme
+            : (localStorage.getItem('learningboard_theme') || 'green');
+        window.currentTheme = currentTheme;
+
+        function applyBoardTheme(theme, persist = false, skipBoardSwap = false) {
+            const nextTheme = theme === 'black' ? 'black' : 'green';
+            const themeChanged = nextTheme !== currentTheme;
+            const isReadOnly = window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly();
+
+            if (themeChanged && !skipBoardSwap && !isReadOnly && boards.length > 0) {
+                persistBoardsNow(currentTheme);
+            }
+
+            currentTheme = nextTheme;
+            window.currentTheme = currentTheme;
+            if (persist) {
+                localStorage.setItem('learningboard_theme', currentTheme);
+            }
+            const blackBtn = document.querySelector('.board-theme-btn.black');
+            const greenBtn = document.querySelector('.board-theme-btn.green');
+            if (currentTheme === 'black') {
+                document.body.classList.add('theme-black');
+                if (blackBtn) blackBtn.classList.add('active');
+                if (greenBtn) greenBtn.classList.remove('active');
+            } else {
+                document.body.classList.remove('theme-black');
+                if (greenBtn) greenBtn.classList.add('active');
+                if (blackBtn) blackBtn.classList.remove('active');
+            }
+
+            if (themeChanged && !skipBoardSwap && !isReadOnly) {
+                loadInitialSave(currentTheme);
+            } else {
+                renderThumbnails();
+            }
+
+            if (window.__lbShareCtrl) window.__lbShareCtrl.syncShareButtonTitle();
         }
+
+        applyBoardTheme(currentTheme, false, true);
 
         const themeBtns = document.querySelectorAll('.board-theme-btn');
         themeBtns.forEach(btn => {
             btn.onclick = () => {
-                themeBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentTheme = btn.dataset.theme;
-                localStorage.setItem('learningboard_theme', currentTheme);
-                if (currentTheme === 'black') {
-                    document.body.classList.add('theme-black');
-                } else {
-                    document.body.classList.remove('theme-black');
-                }
+                applyBoardTheme(btn.dataset.theme, true);
             };
         });
 
@@ -2896,6 +4031,7 @@
 
         const overlay = document.getElementById('dialog-overlay');
         document.getElementById('btn-clear').onclick = () => {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
             overlay.classList.add('active');
         };
 
@@ -2904,6 +4040,10 @@
         };
 
         document.getElementById('dl-confirm').onclick = () => {
+            if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) {
+                overlay.classList.remove('active');
+                return;
+            }
             boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
             saveHistoryData();
             overlay.classList.remove('active');
@@ -2943,18 +4083,90 @@
             });
         }
 
+        const exportOverlay = document.getElementById('export-overlay');
+        function closeExportModal() {
+            if (exportOverlay) exportOverlay.classList.remove('active');
+        }
+
         const btnExportPng = document.getElementById('btn-export');
         if (btnExportPng) {
             btnExportPng.onclick = () => {
-                const overlay = document.getElementById('export-overlay');
-                if (overlay) overlay.classList.add('active');
+                if (!exportOverlay) return;
+                const total = boards.length || 1;
+                const activeNum = currentBoardIndex + 1;
+                const frameWord = total === 1 ? '1 frame' : `all ${total} frames`;
+                const subtitle = document.getElementById('export-subtitle');
+                const currentDesc = document.getElementById('export-current-desc');
+                const pdfDesc = document.getElementById('export-pdf-desc');
+                const zipDesc = document.getElementById('export-zip-desc');
+                if (subtitle) subtitle.textContent = `Active: Frame ${activeNum} of ${total} • Choose a format`;
+                if (currentDesc) currentDesc.textContent = `Save Frame ${activeNum} as a high-res PNG image`;
+                if (pdfDesc) pdfDesc.textContent = `Combine ${frameWord} into one PDF`;
+                if (zipDesc) zipDesc.textContent = `Bundle ${frameWord} as PNG images`;
+                exportOverlay.classList.add('active');
             };
         }
 
+        if (exportOverlay) {
+            exportOverlay.addEventListener('click', (e) => {
+                if (e.target === exportOverlay) closeExportModal();
+            });
+        }
+
         const btnCancelExport = document.getElementById('export-cancel');
-        if (btnCancelExport) {
-            btnCancelExport.onclick = () => {
+        if (btnCancelExport) btnCancelExport.onclick = closeExportModal;
+
+        const btnCloseExportX = document.getElementById('export-close-x');
+        if (btnCloseExportX) btnCloseExportX.onclick = closeExportModal;
+
+        if (window.LearningBoardShare) {
+            window.__lbShareCtrl = window.LearningBoardShare.init({
+                getBoardType: () => (currentTheme === 'black' ? 'black' : 'green'),
+                getBoardLabel: () => (currentTheme === 'black' ? 'Blackboard' : 'Greenboard'),
+                getBoards: () => boards,
+                setBoards: (newBoards, activeIdx) => {
+                    boards = newBoards;
+                    switchBoard(activeIdx);
+                },
+                getCurrentIndex: () => currentBoardIndex,
+                getCanvas: () => boardCanvas,
+                getDimensions: () => ({ width, height }),
+                applyTheme: applyBoardTheme,
+                onCloseExport: closeExportModal,
+                onPersistLocal: persistBoardsNow,
+                onReloadLocal: () => {
+                    boards = [];
+                    loadInitialSave();
+                }
+            });
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => window.__lbShareCtrl.loadFromUrl());
+            } else {
+                window.__lbShareCtrl.loadFromUrl();
+            }
+        }
+
+        if (window.LearningBoardWelcome) {
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => window.LearningBoardWelcome.init({ mode: 'blackboard' }));
+            } else {
+                window.LearningBoardWelcome.init({ mode: 'blackboard' });
+            }
+        }
+
+        const btnExportCurrent = document.getElementById('btn-export-current');
+        if (btnExportCurrent) {
+            btnExportCurrent.onclick = async () => {
                 document.getElementById('export-overlay').classList.remove('active');
+                const dataURL = await getCompositeBoardDataURL(boardCanvas.toDataURL());
+                const link = document.createElement('a');
+                const activeBoard = getActiveBoard();
+                const baseName = window.LearningBoardExtras
+                    ? window.LearningBoardExtras.sanitizeFilename(activeBoard && activeBoard.name, `LearningBoard_Frame_${currentBoardIndex + 1}`)
+                    : `LearningBoard_Frame_${currentBoardIndex + 1}`;
+                link.href = dataURL;
+                link.download = `${baseName}.png`;
+                link.click();
             };
         }
 
@@ -2968,7 +4180,8 @@
                 const doc = new jsPDF(opt);
                 for (let i = 0; i < boards.length; i++) {
                     if (i > 0) doc.addPage([width, height], width > height ? 'l' : 'p');
-                    const dataURL = await getCompositeBoardDataURL(boards[i].dataUrl);
+                    const src = (i === currentBoardIndex) ? boardCanvas.toDataURL() : boards[i].dataUrl;
+                    const dataURL = await getCompositeBoardDataURL(src);
                     doc.addImage(dataURL, 'PNG', 0, 0, width, height);
                 }
                 doc.save('LearningBoards.pdf');
@@ -2981,13 +4194,59 @@
                 document.getElementById('export-overlay').classList.remove('active');
                 if (!window.JSZip) { alert("JSZip loaded err"); return; }
                 const zip = new JSZip();
+                const usedNames = new Set();
                 for (let i = 0; i < boards.length; i++) {
-                    const dataURL = await getCompositeBoardDataURL(boards[i].dataUrl);
+                    const src = (i === currentBoardIndex) ? boardCanvas.toDataURL() : boards[i].dataUrl;
+                    const dataURL = await getCompositeBoardDataURL(src);
                     const b64Data = dataURL.replace(/^data:image\/png;base64,/, "");
-                    zip.file(`Board_${i + 1}.png`, b64Data, { base64: true });
+                    const fileBase = window.LearningBoardExtras
+                        ? window.LearningBoardExtras.getUniqueFrameFilename(boards[i].name, i, usedNames)
+                        : `Board_${i + 1}`;
+                    zip.file(`${fileBase}.png`, b64Data, { base64: true });
                 }
                 zip.generateAsync({ type: "blob" }).then(function (content) {
                     const link = document.createElement('a'); link.href = URL.createObjectURL(content); link.download = "LearningBoards.zip"; link.click();
+                });
+            };
+        }
+
+        const btnExportLboard = document.getElementById('btn-export-lboard');
+        if (btnExportLboard) {
+            btnExportLboard.onclick = () => {
+                closeExportModal();
+                if (!window.LearningBoardExtras) return;
+                window.LearningBoardExtras.exportBackupFile({
+                    boards,
+                    currentBoardIndex,
+                    boardType: currentTheme === 'black' ? 'black' : 'green',
+                    boardLabel: currentTheme === 'black' ? 'Blackboard' : 'Greenboard',
+                    liveCanvas: boardCanvas
+                });
+                if (window.__lbShareCtrl) window.__lbShareCtrl.showToast('Backup .lboard saved');
+            };
+        }
+
+        const btnImportLboard = document.getElementById('btn-import-lboard');
+        if (btnImportLboard) {
+            btnImportLboard.onclick = () => {
+                closeExportModal();
+                if (!window.LearningBoardExtras) return;
+                window.LearningBoardExtras.triggerRestoreBackup((res) => {
+                    if (window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly()) {
+                        window.__lbShareCtrl.exitReadOnly();
+                    }
+                    if (res.boardType === 'black' || res.boardType === 'green') {
+                        applyBoardTheme(res.boardType, true, true);
+                    }
+                    boards = res.boards;
+                    switchBoard(res.activeIndex);
+                    persistBoardsNow(currentTheme);
+                    if (window.__lbShareCtrl) {
+                        const count = res.boards.length;
+                        window.__lbShareCtrl.showToast(`Restored ${count} ${count === 1 ? 'frame' : 'frames'} from backup`);
+                    }
+                }, (errMsg) => {
+                    if (window.__lbShareCtrl) window.__lbShareCtrl.showToast(errMsg);
                 });
             };
         }
@@ -3014,6 +4273,14 @@
                     e.preventDefault();
                 } else if (e.key === 'Escape') {
                     document.getElementById('dl-cancel').click();
+                    e.preventDefault();
+                }
+                return;
+            }
+
+            if (exportOverlay && exportOverlay.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeExportModal();
                     e.preventDefault();
                 }
                 return;

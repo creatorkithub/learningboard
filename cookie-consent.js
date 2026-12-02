@@ -25,8 +25,9 @@
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 16px;
             padding: 24px;
+            box-sizing: border-box;
             box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-            z-index: 2147483647 !important;
+            z-index: 10000000 !important;
             display: flex;
             flex-direction: column;
             gap: 16px;
@@ -124,10 +125,24 @@
     `;
     document.body.appendChild(banner);
 
-    // Animate banner in
-    setTimeout(() => {
-        banner.classList.add('show');
-    }, 500);
+    // Animate banner in (defer if welcome guide is open so they don't overlap)
+    function revealBanner() {
+        setTimeout(() => {
+            if (banner.parentNode) banner.classList.add('show');
+        }, 350);
+    }
+
+    if (document.getElementById('lb-welcome-overlay')) {
+        window.addEventListener('lb:welcome-closed', revealBanner, { once: true });
+    } else {
+        setTimeout(() => {
+            if (document.getElementById('lb-welcome-overlay')) {
+                window.addEventListener('lb:welcome-closed', revealBanner, { once: true });
+            } else {
+                revealBanner();
+            }
+        }, 500);
+    }
 
     // Handle Decline
     document.getElementById('cookie-btn-decline').addEventListener('click', () => {
