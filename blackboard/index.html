@@ -884,24 +884,30 @@
             }
         }
 
-        @media (hover: hover) and (pointer: fine) {
-            #toolbar.idle-hidden {
-                opacity: 0.4;
-            }
+        #stickynote-dock.idle-hidden,
+        #palette-trigger.idle-hidden {
+            opacity: 0.25;
+        }
 
-            #toolbar.idle-hidden:hover {
-                opacity: 1;
-            }
+        #stickynote-dock.idle-hidden:hover,
+        #stickynote-dock.idle-hidden:focus-within,
+        #stickynote-dock.open.idle-hidden,
+        #palette-trigger.idle-hidden:hover,
+        #palette-trigger.idle-hidden:focus-visible,
+        #palette-container.tap-open #palette-trigger.idle-hidden,
+        #palette-container.locked #palette-trigger.idle-hidden {
+            opacity: 1;
+        }
 
-            #stickynote-dock.idle-hidden,
-            #palette-trigger.idle-hidden {
-                opacity: 0.5;
-            }
+        #scroll-info-hint.idle-hidden {
+            opacity: 0.25;
+            animation-play-state: paused;
+        }
 
-            #stickynote-dock.idle-hidden:hover,
-            #palette-trigger.idle-hidden:hover {
-                opacity: 1;
-            }
+        #scroll-info-hint.idle-hidden:hover,
+        #scroll-info-hint.idle-hidden:focus-visible {
+            opacity: 1;
+            animation-play-state: running;
         }
 
         .switch-text-full {
@@ -959,21 +965,19 @@
         }
 
         #fullscreen-container.drawing-hidden {
-            transform: translateY(-150%);
-            opacity: 0;
-            pointer-events: none;
+            transform: translateY(-150%) !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
         }
 
-        @media (hover: hover) and (pointer: fine) {
-            #fullscreen-container.idle-hidden {
-                transform: translateY(calc(-100% - 15px));
-                opacity: 0.4;
-            }
+        #fullscreen-container.idle-hidden {
+            opacity: 0.28;
+        }
 
-            #fullscreen-container.idle-hidden:hover {
-                transform: translateY(0);
-                opacity: 1;
-            }
+        #fullscreen-container.idle-hidden:hover,
+        #fullscreen-container.idle-hidden:focus-within {
+            opacity: 1;
         }
 
         #dialog-overlay,
@@ -2078,13 +2082,14 @@
         }
 
         #slide-navigator.drawing-hidden {
-            opacity: 0;
+            opacity: 0 !important;
+            visibility: hidden !important;
             pointer-events: none !important;
-            transform: translate(-50%, 20px);
+            transform: translate(-50%, 20px) !important;
         }
 
         #slide-navigator {
-            transition: opacity 0.3s ease-in-out, transform 0.2s ease, border-color 0.2s ease;
+            transition: opacity 0.45s ease, transform 0.25s ease, border-color 0.2s ease;
 
             z-index: 999999 !important;
             pointer-events: auto !important;
@@ -2281,9 +2286,13 @@
         }
 
         #slide-navigator.idle-hidden {
-            opacity: 0;
-            pointer-events: none;
-            transform: translate(-50%, 20px);
+            opacity: 0.5;
+        }
+
+        #slide-navigator.idle-hidden:hover,
+        #slide-navigator.idle-hidden:focus-within,
+        #slide-navigator.idle-hidden:has(.slide-menu-btn.menu-open) {
+            opacity: 1;
         }
     </style>
 
@@ -3293,32 +3302,55 @@
         let hideToolbarTimeout;
         let idleToolbarTimeout;
         let activePointerId = null;
+        const controlWakeTimers = new WeakMap();
 
-        function resetIdleTimeout() {
-            const tb = document.getElementById('toolbar');
+        function setControlsRestingState() {
             const pt = document.getElementById('palette-trigger');
             const fc = document.getElementById('fullscreen-container');
             const sn = document.getElementById('stickynote-dock');
-            if (tb) {
-                tb.classList.remove('idle-hidden');
-                if (pt) pt.classList.remove('idle-hidden');
-                if (fc) fc.classList.remove('idle-hidden');
-                if (sn) sn.classList.remove('idle-hidden');
-                if (document.getElementById('slide-navigator')) document.getElementById('slide-navigator').classList.remove('idle-hidden');
-                clearTimeout(idleToolbarTimeout);
-                idleToolbarTimeout = setTimeout(() => {
-                    if (!isDrawing) {
-                        tb.classList.add('idle-hidden');
-                        if (pt) pt.classList.add('idle-hidden');
-                        if (fc) fc.classList.add('idle-hidden');
-                        if (sn) sn.classList.add('idle-hidden');
-                        if (document.getElementById('slide-navigator')) document.getElementById('slide-navigator').classList.add('idle-hidden');
-                    }
-                }, 3000);
-            }
+            const sh = document.getElementById('scroll-info-hint');
+            const nav = document.getElementById('slide-navigator');
+            if (pt) pt.classList.add('idle-hidden');
+            if (fc) fc.classList.add('idle-hidden');
+            if (sn) sn.classList.add('idle-hidden');
+            if (sh) sh.classList.add('idle-hidden');
+            if (nav) nav.classList.add('idle-hidden');
         }
 
-        window.addEventListener('mousemove', resetIdleTimeout);
+        function wakeControlBriefly(el) {
+            if (!el) return;
+            el.classList.remove('idle-hidden');
+            const prevTimer = controlWakeTimers.get(el);
+            if (prevTimer) clearTimeout(prevTimer);
+            const timer = setTimeout(() => {
+                if (!isDrawing) {
+                    el.classList.add('idle-hidden');
+                }
+            }, 2500);
+            controlWakeTimers.set(el, timer);
+        }
+
+        function resetIdleTimeout() {
+            // Settle all controls into subtle idle state once after initial load without waking on general cursor/canvas movement
+            clearTimeout(idleToolbarTimeout);
+            idleToolbarTimeout = setTimeout(() => {
+                if (!isDrawing) {
+                    setControlsRestingState();
+                }
+            }, 1600);
+        }
+
+        ['fullscreen-container', 'stickynote-dock', 'palette-trigger', 'scroll-info-hint', 'slide-navigator'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('pointerdown', () => wakeControlBriefly(el), { passive: true });
+            }
+        });
+        document.addEventListener('pointerdown', (e) => {
+            const nav = e.target && e.target.closest && e.target.closest('#slide-navigator');
+            if (nav) wakeControlBriefly(nav);
+        }, { passive: true });
+
         resetIdleTimeout();
 
         const stickynoteDock = document.getElementById('stickynote-dock');
@@ -3424,7 +3456,6 @@
                     if (sh) sh.classList.remove('drawing-hidden');
                     if (stickynoteDock) stickynoteDock.classList.remove('drawing-hidden');
                     if (document.getElementById('slide-navigator')) document.getElementById('slide-navigator').classList.remove('drawing-hidden');
-                    resetIdleTimeout();
                 }
             }, 800);
 
