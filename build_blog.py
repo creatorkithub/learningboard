@@ -51,6 +51,9 @@ def main():
             lines = lines[1:]
             
         md_content = "".join(lines)
+        word_count = len(md_content.split())
+        read_minutes = max(1, round(word_count / 200))
+        read_time_label = f"~{read_minutes} min read"
         
         # Convert markdown to html using Python Markdown
         html_content = markdown.markdown(md_content, extensions=['fenced_code', 'tables'])
@@ -62,6 +65,7 @@ def main():
         page = page.replace('{{SLUG}}', post_id)
         page = page.replace('{{AUTHOR}}', post.get('author', 'LearningBoard Team'))
         page = page.replace('{{DATE}}', format_date(post['date']))
+        page = page.replace('{{READ_TIME}}', read_time_label)
         
         tags = post.get('tags', [])
         tags_html = "".join([f'<span class="tag">#{tag}</span>' for tag in tags])

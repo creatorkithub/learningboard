@@ -140,19 +140,21 @@
             box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .global-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 14px;
                 padding: 15px 20px;
             }
 
             .global-nav-links {
                 flex-wrap: wrap;
                 justify-content: center;
-                gap: 12px 16px;
+                gap: 10px 16px;
             }
+        }
 
+        @media (max-width: 600px) {
             footer a {
                 display: inline-block;
                 margin: 4px 10px;
@@ -220,13 +222,15 @@
     <nav class="global-nav">
         <a href="/" class="logo">Learning<span>Board</span></a>
         <div class="global-nav-links">
-            <a href="/privacy/">Privacy</a>
-            <a href="/terms/">Terms</a>
+            <a href="/blog/">Blog</a>
             <a href="/about/">About</a>
+            <a href="/privacy/" style="color: #34d399;">Privacy</a>
+            <a href="/terms/">Terms</a>
             <a href="/contact/">Contact</a>
+            <a href="/blackboard/" class="global-nav-btn">Launch App</a>
         </div>
     </nav>
-    <div class="container">
+    <main class="container">
         <h1>Privacy Policy for Learning Board</h1>
         <p><strong>Last Updated: November 26, 2026</strong></p>
         <p>Learning Board ("we," "our," or "us") operates the website located at learningboard.online. We are committed
@@ -300,7 +304,7 @@
         <h2>6. Contact Us</h2>
         <p>If you have any questions about this Privacy Policy, please reach out via our <a href="/contact/">Contact
                 Page</a> or official repository channels.</p>
-    </div>
+    </main>
 
     <footer>
         <div style="margin-bottom: 20px;">
@@ -309,13 +313,14 @@
                     style="color: #34d399;">Board</span></a>
         </div>
         <div>
+            <a href="/blog/">Blog</a>
             <a href="/privacy/">Privacy Policy</a>
             <a href="/terms/">Terms of Service</a>
             <a href="/contact/">Contact Us</a>
             <a href="/about/">About Us</a>
         </div>
         <div style="margin-top: 20px;">
-            &copy; 2026 Learning Board. All rights reserved. Built for educators.
+            &copy; 2026 LearningBoard. All rights reserved. Built for educators.
         </div>
     </footer>
     <script src="/cookie-consent.js" defer></script>

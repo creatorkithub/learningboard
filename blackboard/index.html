@@ -4,7 +4,7 @@
 <head>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
+    <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="X-XSS-Protection" content="1; mode=block">
@@ -37,7 +37,6 @@
     <link rel="alternate" type="application/rss+xml" title="LearningBoard Blog RSS Feed" href="/feed.xml">
     <link rel="llms-full" href="/llms-full.txt">
     <meta name="theme-color" content="#121d15">
-    <link rel="apple-touch-icon" href="icon.svg">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -64,16 +63,14 @@
         content="Launch the free interactive digital blackboard app. Experience realistic chalk sounds, pressure-sensitive drawing, and an authentic greenboard.">
     <meta name="twitter:image" content="https://learningboard.online/icon.png">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
-
-        * {
-            -ms-overflow-style: none;
-            /* IE and Edge */
+        html,
+        body {
             scrollbar-width: none;
-            /* Firefox */
+            -ms-overflow-style: none;
         }
 
-        ::-webkit-scrollbar {
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
             display: none;
         }
 
@@ -82,8 +79,9 @@
             margin: 0;
             padding: 0;
             width: 100%;
+            max-width: 100%;
             min-height: 100%;
-            overflow-x: hidden;
+            overflow-x: clip;
             background-color: var(--bg-solid, #1a2f26);
             font-family: 'Outfit', sans-serif;
             color: white;
@@ -252,10 +250,10 @@
             width: 34px;
             height: auto;
             padding: 12px 0;
-            background: rgba(15, 25, 20, 0.52);
+            background: rgba(15, 25, 20, 0.78);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-right: none;
             border-radius: 12px 0 0 12px;
             display: flex;
@@ -321,10 +319,10 @@
             align-items: stretch;
             text-decoration: none;
             color: rgba(255, 255, 255, 0.92);
-            background: rgba(15, 25, 20, 0.52);
+            background: rgba(15, 25, 20, 0.78);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-left: none;
             border-radius: 0 12px 12px 0;
             box-shadow: 4px 0 18px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -576,28 +574,45 @@
         .board-theme-btn {
             width: 24px;
             height: 24px;
-            border-radius: 4px;
-            border: 2px solid transparent;
+            border-radius: 5px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
             cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
             box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+            box-sizing: border-box;
         }
 
         .board-theme-btn:hover {
             transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.75);
         }
 
         .board-theme-btn.active {
-            border-color: white;
-            transform: scale(1.1);
+            border-color: #6ee7b7;
+            box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35), inset 0 2px 4px rgba(0, 0, 0, 0.4);
+            transform: scale(1.08);
         }
 
         .board-theme-btn.green {
-            background: #203a2f;
+            background: #22543d;
         }
 
         .board-theme-btn.black {
-            background: #1a1a1a;
+            background: #141414;
+        }
+
+        .tool-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .tool-btn:focus-visible,
+        .color-btn:focus-visible,
+        .board-theme-btn:focus-visible,
+        #palette-trigger:focus-visible {
+            outline: 2px solid #34d399;
+            outline-offset: 2px;
         }
 
         /* Tablet Responsiveness (481px to 900px) */
@@ -886,7 +901,7 @@
 
         #stickynote-dock.idle-hidden,
         #palette-trigger.idle-hidden {
-            opacity: 0.25;
+            opacity: 0.65;
         }
 
         #stickynote-dock.idle-hidden:hover,
@@ -900,7 +915,7 @@
         }
 
         #scroll-info-hint.idle-hidden {
-            opacity: 0.25;
+            opacity: 0.62;
             animation-play-state: paused;
         }
 
@@ -955,11 +970,11 @@
             padding: 2px 4px;
             /* Slightly tighter padding for a single button */
             border-radius: 50px;
-            background: rgba(15, 25, 20, 0.6);
+            background: rgba(15, 25, 20, 0.78);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             align-items: center;
             transition: all 0.3s ease;
         }
@@ -972,7 +987,7 @@
         }
 
         #fullscreen-container.idle-hidden {
-            opacity: 0.28;
+            opacity: 0.68;
         }
 
         #fullscreen-container.idle-hidden:hover,
@@ -2041,7 +2056,7 @@
         /* --- SLIDE NAVIGATOR --- */
         #slide-navigator {
             position: absolute;
-            bottom: 65px;
+            bottom: 58px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
@@ -2143,6 +2158,19 @@
             overflow: hidden;
             text-overflow: ellipsis;
             pointer-events: none;
+        }
+
+        .slide-thumb-label.is-number {
+            left: 5px;
+            right: auto;
+            bottom: 3px;
+            padding: 0;
+            background: none;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 9.5px;
+            font-weight: 600;
+            line-height: 1;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
         }
 
         .slide-menu-container {
@@ -2359,7 +2387,7 @@
 
         <!-- --- PHASE 5: RIGHT-SIDE FLOATING PALETTE ---- -->
         <div id="palette-container">
-            <div id="palette-trigger" title="Tools" role="button" aria-label="Tools">
+            <div id="palette-trigger" title="Tools" role="button" tabindex="0" aria-label="Tools" aria-expanded="false">
                 <svg class="icon icon-open" viewBox="0 0 24 24">
                     <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
                 </svg>
@@ -2396,7 +2424,7 @@
                         <circle id="chalk-icon-circle" cx="12" cy="12" r="3.3" />
                     </svg>
                     <input type="range" id="chalk-size" min="0.1" max="15" step="0.05" value="2.5" style="width: 100%;"
-                        title="Size Keyboard Shortcuts: [ and ]">
+                        title="Size Keyboard Shortcuts: [ and ]" aria-label="Chalk size">
                 </div>
 
                 <div class="slider-container" id="eraser-slider-container"
@@ -2405,7 +2433,7 @@
                         <circle id="eraser-icon-circle" cx="12" cy="12" r="6.1" />
                     </svg>
                     <input type="range" id="eraser-size" min="20" max="150" value="60" style="width: 100%;"
-                        title="Size Keyboard Shortcuts: [ and ]">
+                        title="Size Keyboard Shortcuts: [ and ]" aria-label="Eraser size">
                 </div>
 
                 <div class="color-grid">
@@ -2433,8 +2461,8 @@
 
                 <div style="display: flex; align-items: center; justify-content: center; gap: 8px; margin: 4px 0;">
                     <div style="height: 1px; flex-grow: 1; background: rgba(255,255,255,0.1);"></div>
-                    <button class="tool-btn" id="btn-pin" title="Lock Palette Open"
-                        style="padding: 2px !important; width: 24px; height: 24px; min-width: unset !important; background: transparent !important; box-shadow: none !important; border: none !important; opacity: 0.5; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s;">
+                    <button class="tool-btn" id="btn-pin" title="Lock Palette Open" aria-label="Lock palette open"
+                        style="padding: 2px !important; width: 24px; height: 24px; min-width: unset !important; background: transparent !important; box-shadow: none !important; border: none !important; opacity: 0.78; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s;">
                         <svg class="icon" id="pin-icon-unlocked" viewBox="0 0 24 24"
                             style="width: 16px; height: 16px; fill: rgba(255,255,255,0.7);">
                             <path
@@ -2460,7 +2488,7 @@
                     </button>
                     <div id="sound-pill"
                         style="flex: 1.2; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.12); padding: 4px 8px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.2s ease;">
-                        <button class="tool-btn active" id="btn-sound" title="Click to Mute / Unmute"
+                        <button class="tool-btn active" id="btn-sound" title="Click to Mute / Unmute" aria-label="Toggle chalk sound"
                             style="padding: 2px !important; width: 22px; height: 22px; min-width: unset !important; background: transparent !important; box-shadow: none !important; border: none !important; display: flex; align-items: center; justify-content: center;">
                             <svg class="icon" id="sound-icon-on" viewBox="0 0 24 24"
                                 style="width: 16px; height: 16px; fill: #ffffff;">
@@ -2474,19 +2502,19 @@
                             </svg>
                         </button>
                         <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.15"
-                            style="width: 100%; cursor: pointer;" title="Adjust Sound Volume">
+                            style="width: 100%; cursor: pointer;" title="Adjust Sound Volume" aria-label="Sound volume">
                     </div>
                 </div>
 
                 <div style="display: flex; gap: 6px; width: 100%;">
-                    <button class="tool-btn" id="btn-undo" title="Undo (Ctrl+Z)"
+                    <button class="tool-btn" id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo"
                         style="flex: 1; justify-content: center;">
                         <svg class="icon" viewBox="0 0 24 24">
                             <path
                                 d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z" />
                         </svg>
                     </button>
-                    <button class="tool-btn" id="btn-redo" title="Redo (Ctrl+Y)"
+                    <button class="tool-btn" id="btn-redo" title="Redo (Ctrl+Y)" aria-label="Redo"
                         style="flex: 1; justify-content: center;">
                         <svg class="icon" viewBox="0 0 24 24">
                             <path
@@ -2505,8 +2533,8 @@
 
         <div id="fullscreen-container">
             <div style="display: flex; gap: 6px; margin-right: 6px; align-items: center;">
-                <div class="board-theme-btn green active" data-theme="green" title="Green Board"></div>
-                <div class="board-theme-btn black" data-theme="black" title="Black Board"></div>
+                <div class="board-theme-btn green active" data-theme="green" role="button" tabindex="0" aria-label="Switch to Greenboard" title="Green Board"></div>
+                <div class="board-theme-btn black" data-theme="black" role="button" tabindex="0" aria-label="Switch to Blackboard" title="Black Board"></div>
             </div>
             <div class="sep" style="height: 18px; margin: 0 2px;"></div>
             <a href="/whiteboard/" class="tool-btn"
@@ -2530,7 +2558,7 @@
                 </svg>
             </button>
             <div class="sep" style="height: 18px; margin: 0 2px;"></div>
-            <button class="tool-btn" id="btn-fullscreen" title="Fullscreen (F)">
+            <button class="tool-btn" id="btn-fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">
                 <svg class="icon" viewBox="0 0 24 24">
                     <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z" />
                 </svg>
@@ -2548,7 +2576,7 @@
     <div id="dialog-overlay">
         <div class="dialog">
             <h3>Clear Blackboard?</h3>
-            <p>This action cannot be undone. All chalk will be lost.</p>
+            <p>You can restore it right away with Undo (Ctrl+Z).</p>
             <div class="dialog-btns">
                 <button class="btn-cancel" id="dl-cancel">Cancel</button>
                 <button class="btn-confirm" id="dl-confirm">Clear All</button>
@@ -2921,7 +2949,7 @@
         let dustParticles = [];
 
         // Setup resize
-        function resizeCanvas() {
+        function resizeCanvas(skipBg = false) {
             const app = document.getElementById('app-container');
             width = app ? app.clientWidth : window.innerWidth;
             height = app ? app.clientHeight : window.innerHeight;
@@ -2948,7 +2976,7 @@
                 boardCtx.putImageData(imageData, 0, 0);
             }
 
-            generateProceduralBackground();
+            if (!skipBg) generateProceduralBackground();
         }
 
         function generateProceduralBackground() {
@@ -2971,8 +2999,13 @@
 
         }
 
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        let bgResizeTimer = null;
+        window.addEventListener('resize', () => {
+            resizeCanvas(true);
+            clearTimeout(bgResizeTimer);
+            bgResizeTimer = setTimeout(generateProceduralBackground, 120);
+        });
+        resizeCanvas(false);
 
         // --- Audio Engine ---
         let audioCtx, pinkNoiseNode, filterNode, gainNode;
@@ -3047,10 +3080,15 @@
 
         function initAudio() {
             if (audioInitialized) return;
-            audioInitialized = true;
-
             const AudioContext = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContext();
+            if (!AudioContext) return;
+            try {
+                audioCtx = new AudioContext();
+            } catch (e) {
+                console.warn('Web Audio unavailable:', e);
+                return;
+            }
+            audioInitialized = true;
 
             // Pink Noise Generation
             const bufferSize = audioCtx.sampleRate * 2;
@@ -3086,12 +3124,15 @@
             pinkNoiseNode.start();
         }
 
-        let globalAudioVolume = 0.15;
+        const _savedVol = parseFloat(localStorage.getItem('lb-volume'));
+        let globalAudioVolume = Number.isFinite(_savedVol) ? Math.max(0, Math.min(1, _savedVol)) : 0.15;
         const volSlider = document.getElementById('vol-slider');
         if (volSlider) {
+            volSlider.value = globalAudioVolume;
             volSlider.oninput = (e) => {
                 const val = parseFloat(e.target.value);
                 globalAudioVolume = val;
+                localStorage.setItem('lb-volume', val);
                 if (val > 0 && !soundEnabled) {
                     soundEnabled = true;
                     localStorage.setItem('lb-sound', 'true');
@@ -3525,12 +3566,10 @@
                 const dom = document.createElement('div');
                 dom.className = 'slide-thumb' + (index === currentBoardIndex ? ' active' : '');
                 dom.title = board.name || `Frame ${index + 1}`;
-                if (board.name) {
-                    const labelEl = document.createElement('span');
-                    labelEl.className = 'slide-thumb-label';
-                    labelEl.textContent = board.name;
-                    dom.appendChild(labelEl);
-                }
+                const labelEl = document.createElement('span');
+                labelEl.className = board.name ? 'slide-thumb-label' : 'slide-thumb-label is-number';
+                labelEl.textContent = board.name || `${index + 1}`;
+                dom.appendChild(labelEl);
                 if (!isReadOnly && boards.length > 1) {
                     dom.draggable = true;
                     dom.ondragstart = (e) => {
@@ -3719,15 +3758,32 @@
             });
         }
 
+        let boardRenderToken = 0;
+
+        function updateUndoRedoButtons() {
+            const b = getActiveBoard();
+            const undoBtn = document.getElementById('btn-undo');
+            const redoBtn = document.getElementById('btn-redo');
+            const isReadOnly = window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly();
+            if (undoBtn) undoBtn.disabled = isReadOnly || !b || b.history.length === 0;
+            if (redoBtn) redoBtn.disabled = isReadOnly || !b || b.redo.length === 0;
+        }
+
         function switchBoard(index) {
             if (index < 0 || index >= boards.length) return;
             currentBoardIndex = index;
+            const token = ++boardRenderToken;
             renderThumbnails();
+            updateUndoRedoButtons();
             boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
             const b = boards[currentBoardIndex];
             if (b.dataUrl) {
                 const img = new Image();
-                img.onload = () => boardCtx.drawImage(img, 0, 0);
+                img.onload = () => {
+                    if (token !== boardRenderToken) return;
+                    boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+                    boardCtx.drawImage(img, 0, 0);
+                };
                 img.src = b.dataUrl;
             }
         }
@@ -3781,12 +3837,15 @@
             if (b.history.length > 25) b.history.shift();
             b.redo = [];
             renderThumbnails();
+            updateUndoRedoButtons();
             saveBoardsState();
         }
 
         function restoreFromHistory(dataUrl) {
+            const token = ++boardRenderToken;
             const img = new Image();
             img.onload = () => {
+                if (token !== boardRenderToken) return;
                 boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
                 boardCtx.drawImage(img, 0, 0);
             };
@@ -3805,11 +3864,13 @@
                 saveBoardsState();
             } else if (b.history.length === 1) {
                 b.redo.push(b.history.pop());
+                boardRenderToken++;
                 boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
                 b.dataUrl = '';
                 saveBoardsState();
             }
             renderThumbnails();
+            updateUndoRedoButtons();
         }
 
         function redo() {
@@ -3824,6 +3885,7 @@
                 saveBoardsState();
             }
             renderThumbnails();
+            updateUndoRedoButtons();
         }
 
         function loadInitialSave(theme = currentTheme) {
@@ -3892,6 +3954,10 @@
         }
 
         if (paletteTrigger) {
+            const syncAriaExpanded = () => {
+                const isOpen = paletteContainer.classList.contains('locked') || paletteContainer.classList.contains('tap-open');
+                paletteTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            };
             paletteTrigger.onclick = (e) => {
                 e.stopPropagation();
                 if (paletteContainer.classList.contains('locked')) {
@@ -3904,11 +3970,18 @@
                     const pnd = document.getElementById('pin-icon-locked');
                     if (unp) unp.style.display = 'inline';
                     if (pnd) pnd.style.display = 'none';
-                    if (btnPin) btnPin.style.opacity = '0.5';
+                    if (btnPin) btnPin.style.opacity = '0.78';
                 } else {
                     paletteContainer.classList.toggle('tap-open');
                 }
+                syncAriaExpanded();
             };
+            paletteTrigger.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    paletteTrigger.click();
+                }
+            });
         }
 
         if (btnPin) {
@@ -3957,7 +4030,7 @@
         }
 
         let savedChalkSize = localStorage.getItem('lb-chalk-size');
-        let chalkBaseSize = savedChalkSize ? parseFloat(savedChalkSize) : Math.max(0.1, (window.innerWidth / 1500) * 1.5);
+        let chalkBaseSize = savedChalkSize ? parseFloat(savedChalkSize) : Math.max(1.2, (window.innerWidth / 1500) * 1.5);
         const chalkSizeSlider = document.getElementById('chalk-size');
         if (chalkSizeSlider) {
             chalkSizeSlider.value = chalkBaseSize;
@@ -3972,12 +4045,19 @@
             });
         }
 
-        let eraserBaseSize = 60;
-        document.getElementById('eraser-size').addEventListener('input', (e) => {
-            eraserBaseSize = parseInt(e.target.value);
-            const r = 4 + ((eraserBaseSize - 20) / 130) * 7;
-            document.getElementById('eraser-icon-circle').setAttribute('r', r);
-        });
+        let savedEraserSize = parseInt(localStorage.getItem('lb-eraser-size'), 10);
+        let eraserBaseSize = Number.isFinite(savedEraserSize) ? Math.max(20, Math.min(150, savedEraserSize)) : 60;
+        const eraserSizeSlider = document.getElementById('eraser-size');
+        if (eraserSizeSlider) {
+            eraserSizeSlider.value = eraserBaseSize;
+            document.getElementById('eraser-icon-circle').setAttribute('r', 4 + ((eraserBaseSize - 20) / 130) * 7);
+            eraserSizeSlider.addEventListener('input', (e) => {
+                eraserBaseSize = parseInt(e.target.value, 10);
+                localStorage.setItem('lb-eraser-size', eraserBaseSize);
+                const r = 4 + ((eraserBaseSize - 20) / 130) * 7;
+                document.getElementById('eraser-icon-circle').setAttribute('r', r);
+            });
+        }
 
         document.getElementById('btn-chalk').onclick = () => {
             currentTool = 'chalk';
@@ -3997,7 +4077,12 @@
 
         const colorBtns = document.querySelectorAll('.color-btn');
         colorBtns.forEach(btn => {
-            btn.onclick = () => {
+            btn.setAttribute('role', 'button');
+            btn.setAttribute('tabindex', '0');
+            if (btn.title && !btn.getAttribute('aria-label')) {
+                btn.setAttribute('aria-label', btn.title + ' chalk');
+            }
+            const pick = () => {
                 colorBtns.forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 currentColorStr = btn.dataset.color;
@@ -4005,6 +4090,13 @@
                 // Assure tool is set to chalk when picking color
                 document.getElementById('btn-chalk').click();
             };
+            btn.onclick = pick;
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    pick();
+                }
+            });
         });
 
         const initialUrlTheme = new URLSearchParams(window.location.search).get('theme');
@@ -4055,6 +4147,12 @@
             btn.onclick = () => {
                 applyBoardTheme(btn.dataset.theme, true);
             };
+            btn.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    applyBoardTheme(btn.dataset.theme, true);
+                }
+            });
         });
 
         document.getElementById('btn-undo').onclick = undo;
@@ -4083,33 +4181,31 @@
 
         // Composite Board Helper
         function getCompositeBoardDataURL(sourceDataURL) {
+            const outW = Math.max(width || 0, boardCanvas.width || 0);
+            const outH = Math.max(height || 0, boardCanvas.height || 0);
             const tempCnv = document.createElement('canvas');
-            tempCnv.width = width; tempCnv.height = height;
+            tempCnv.width = outW; tempCnv.height = outH;
             const tctx = tempCnv.getContext('2d');
             const centerColor = (window.currentTheme === 'black') ? '#1a1a1a' : '#203a2f';
             const edgeColor = (window.currentTheme === 'black') ? '#050505' : '#0d1b15';
 
-            const isWhiteboard = window.location.pathname.includes('whiteboard');
-            if (isWhiteboard) {
-                const wCenter = '#f8fafc'; const wEdge = '#e2e8f0';
-                const radGrad = tctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height));
-                radGrad.addColorStop(0, wCenter); radGrad.addColorStop(1, wEdge);
-                tctx.fillStyle = radGrad;
-            } else {
-                const radGrad = tctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height));
-                radGrad.addColorStop(0, centerColor); radGrad.addColorStop(1, edgeColor);
-                tctx.fillStyle = radGrad;
-            }
-
-            tctx.fillRect(0, 0, width, height);
-            tctx.fillStyle = 'rgba(0,0,0,0.05)';
-            tctx.fillRect(0, 0, width, height);
-            try { tctx.drawImage(bgCanvas, 0, 0); } catch (e) { }
+            const radGrad = tctx.createRadialGradient(outW / 2, outH / 2, 0, outW / 2, outH / 2, Math.max(outW, outH));
+            radGrad.addColorStop(0, centerColor); radGrad.addColorStop(1, edgeColor);
+            tctx.fillStyle = radGrad;
+            tctx.fillRect(0, 0, outW, outH);
+            try {
+                tctx.save();
+                tctx.globalAlpha = 0.6;
+                tctx.globalCompositeOperation = 'multiply';
+                tctx.drawImage(bgCanvas, 0, 0, outW, outH);
+                tctx.restore();
+            } catch (e) { }
 
             return new Promise((resolve) => {
                 if (!sourceDataURL) { resolve(tempCnv.toDataURL('image/png')); return; }
                 const img = new Image();
                 img.onload = () => { tctx.drawImage(img, 0, 0); resolve(tempCnv.toDataURL('image/png')); };
+                img.onerror = () => resolve(tempCnv.toDataURL('image/png'));
                 img.src = sourceDataURL;
             });
         }
@@ -4236,7 +4332,12 @@
                     zip.file(`${fileBase}.png`, b64Data, { base64: true });
                 }
                 zip.generateAsync({ type: "blob" }).then(function (content) {
-                    const link = document.createElement('a'); link.href = URL.createObjectURL(content); link.download = "LearningBoards.zip"; link.click();
+                    const url = URL.createObjectURL(content);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = "LearningBoards.zip";
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
                 });
             };
         }
@@ -4295,7 +4396,12 @@
 
         // Keyboard shortcuts
         window.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT' || e.target.isContentEditable)) return;
+
+            const shareOverlay = document.getElementById('share-overlay');
+            const welcomeOverlay = document.getElementById('lb-welcome-overlay');
+            const renameOverlay = document.getElementById('lb-rename-overlay');
+            if ((shareOverlay && shareOverlay.classList.contains('active')) || welcomeOverlay || renameOverlay) return;
 
             const overlay = document.getElementById('dialog-overlay');
             if (overlay && overlay.classList.contains('active')) {
@@ -4316,6 +4422,8 @@
                 }
                 return;
             }
+
+            if (e.altKey) return;
 
             if (e.ctrlKey || e.metaKey) {
                 if (e.key.toLowerCase() === 'z') {
@@ -4361,7 +4469,7 @@
 
     </script>
 
-    <button id="back-to-top" title="Back to top">
+    <button id="back-to-top" title="Back to top" aria-label="Back to top">
         <svg viewBox="0 0 24 24">
             <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
         </svg>

@@ -4,7 +4,7 @@
 <head>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
+    <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta http-equiv="X-XSS-Protection" content="1; mode=block">
@@ -53,17 +53,28 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/icon.png">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
-
-        * {
-            -ms-overflow-style: none;
-            /* IE and Edge */
-            scrollbar-width: none;
-            /* Firefox */
+        /* Sleek dark scrollbar (kept visible for usability & scroll awareness) */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(148, 163, 184, 0.35) #0b1120;
         }
 
         ::-webkit-scrollbar {
-            display: none;
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0b1120;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(52, 211, 153, 0.55);
         }
 
         body,
@@ -71,6 +82,8 @@
             margin: 0;
             padding: 0;
             width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
             font-family: 'Outfit', sans-serif;
             background-color: #0b1120;
             color: #e2e8f0;
@@ -140,19 +153,21 @@
             box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .global-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 14px;
                 padding: 15px 20px;
             }
 
             .global-nav-links {
                 flex-wrap: wrap;
                 justify-content: center;
-                gap: 12px 16px;
+                gap: 10px 16px;
             }
+        }
 
+        @media (max-width: 600px) {
             footer a {
                 display: inline-block;
                 margin: 4px 10px;
@@ -224,11 +239,13 @@
             background: linear-gradient(135deg, #34d399 0%, #3b82f6 100%);
             color: white;
             padding: 12px 20px;
+            border: 1px solid transparent;
             border-radius: 8px;
             font-weight: 600;
             text-decoration: none;
             text-align: center;
-            width: calc(100% - 40px);
+            width: 100%;
+            box-sizing: border-box;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -241,6 +258,12 @@
             .page-wrapper {
                 flex-direction: column;
                 padding: 40px 20px;
+            }
+
+            .main-content {
+                width: 100%;
+                max-width: 100%;
+                box-sizing: border-box;
             }
 
             .page-sidebar {
@@ -272,9 +295,9 @@
 
         .adsterra-banner-wrap {
             width: 100%;
-            max-width: 760px;
-            min-height: 90px;
-            margin: 0 auto 32px auto;
+            max-width: 100%;
+            min-height: 0;
+            margin: 0 auto 24px auto;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -524,10 +547,11 @@
         <a href="/" class="logo">Learning<span>Board</span></a>
         <div class="global-nav-links">
             <a href="/blog/">Blog</a>
+            <a href="/about/">About</a>
             <a href="/privacy/">Privacy</a>
             <a href="/terms/">Terms</a>
-            <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
+            <a href="/blackboard/" class="global-nav-btn">Launch App</a>
         </div>
     </nav>
 
@@ -717,16 +741,17 @@
                     style="color: #34d399;">Board</span></a>
         </div>
         <div>
+            <a href="/blog/">Blog</a>
             <a href="/privacy/">Privacy Policy</a>
             <a href="/terms/">Terms of Service</a>
             <a href="/contact/">Contact Us</a>
             <a href="/about/">About Us</a>
         </div>
         <div style="margin-top: 20px;">
-            &copy; 2026 Learning Board. All rights reserved. Built for educators.
+            &copy; 2026 LearningBoard. All rights reserved. Built for educators.
         </div>
     </footer>
-    <button id="back-to-top" title="Back to top">
+    <button id="back-to-top" title="Back to top" aria-label="Back to top">
         <svg viewBox="0 0 24 24">
             <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
         </svg>

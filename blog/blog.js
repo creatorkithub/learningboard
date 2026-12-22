@@ -2,7 +2,7 @@
 
 let allPosts = [];
 let currentPage = 1;
-const postsPerPage = 10;
+const postsPerPage = 9;
 
 async function loadBlogCatalog() {
     const grid = document.getElementById('blog-grid');
@@ -34,7 +34,7 @@ function renderBlogPage(page) {
     const postsToShow = allPosts.slice(startIndex, endIndex);
 
     postsToShow.forEach(post => {
-        const dateObj = new Date(post.date);
+        const dateObj = new Date(post.date + 'T00:00:00');
         const formattedDate = dateObj.toLocaleDateString('en-US', {
             year: 'numeric', month: 'long', day: 'numeric'
         });
@@ -71,7 +71,9 @@ function renderPaginationControls() {
         if (currentPage > 1) {
             currentPage--;
             renderBlogPage(currentPage);
-            window.scrollTo({ top: document.querySelector('.blog-header').offsetTop, behavior: 'smooth' });
+            const header = document.querySelector('.blog-header');
+            const targetTop = header ? Math.max(0, header.offsetTop - 90) : 0;
+            window.scrollTo({ top: targetTop, behavior: 'smooth' });
         }
     };
 
@@ -87,7 +89,9 @@ function renderPaginationControls() {
         if (currentPage < totalPages) {
             currentPage++;
             renderBlogPage(currentPage);
-            window.scrollTo({ top: document.querySelector('.blog-header').offsetTop, behavior: 'smooth' });
+            const header = document.querySelector('.blog-header');
+            const targetTop = header ? Math.max(0, header.offsetTop - 90) : 0;
+            window.scrollTo({ top: targetTop, behavior: 'smooth' });
         }
     };
 
@@ -150,7 +154,7 @@ async function loadBlogPost() {
             }
 
             if (postMeta) {
-                const dateObj = new Date(postMeta.date);
+                const dateObj = new Date(postMeta.date + 'T00:00:00');
                 const formattedDate = dateObj.toLocaleDateString('en-US', {
                     year: 'numeric', month: 'long', day: 'numeric'
                 });
@@ -178,8 +182,9 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', () => {
     const reactionBtns = document.querySelectorAll('.reaction-btn');
     if (reactionBtns.length > 0) {
-        // Use pathname as a simple unique post identifier
-        const postId = window.location.pathname.split('/').pop().replace('.html', '');
+        // Use pathname segments as a unique post identifier (handles trailing slashes)
+        const parts = window.location.pathname.split('/').filter(Boolean);
+        const postId = (parts.pop() || 'home').replace('.html', '');
 
         reactionBtns.forEach(btn => {
             const reactionType = btn.getAttribute('data-reaction');

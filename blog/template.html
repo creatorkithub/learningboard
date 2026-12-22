@@ -27,8 +27,6 @@
     <link rel="llms-full" href="/llms-full.txt">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 
@@ -40,6 +38,8 @@
             margin: 0;
             padding: 0;
             width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
             font-family: 'Outfit', sans-serif;
             background-color: #0b1120;
             color: #e2e8f0;
@@ -98,15 +98,21 @@
             transition: transform 0.3s ease;
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .global-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 14px;
                 padding: 15px 20px;
+            }
+
+            .global-nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px 16px;
             }
         }
 
-        footer {
+        body > footer {
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding: 50px 20px;
             text-align: center;
@@ -116,7 +122,7 @@
             margin-top: 80px;
         }
 
-        footer a {
+        body > footer a {
             color: #94a3b8;
             text-decoration: none;
             margin: 0 12px;
@@ -124,7 +130,7 @@
             font-weight: 500;
         }
 
-        footer a:hover {
+        body > footer a:hover {
             color: #34d399;
         }
 
@@ -205,15 +211,18 @@
     <nav class="global-nav">
         <a href="/" class="logo">Learning<span>Board</span></a>
         <div class="global-nav-links">
-            <a href="/blog/">Blog Hub</a>
+            <a href="/blog/" style="color: #34d399;">Blog</a>
             <a href="/about/">About</a>
+            <a href="/privacy/">Privacy</a>
+            <a href="/terms/">Terms</a>
+            <a href="/contact/">Contact</a>
             <a href="/blackboard/" class="global-nav-btn">Launch App</a>
         </div>
     </nav>
 
     <div class="post-container">
         <!-- Adsterra Banner 728x90 -->
-        <div class="adsterra-banner-wrap" aria-label="Advertisement" style="width:100%;max-width:760px;min-height:90px;margin:0 auto 32px auto;display:flex;justify-content:center;align-items:center;overflow-x:auto;box-sizing:border-box;">
+        <div class="adsterra-banner-wrap" aria-label="Advertisement" style="width:100%;max-width:100%;min-height:0;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center;overflow-x:auto;box-sizing:border-box;">
             <script>
                 atOptions = {
                     'key' : '64eb6d45d3b01babb7df7c90fbea4494',
@@ -242,7 +251,7 @@
                         <span style="color: rgba(255, 255, 255, 0.3);">|</span>
                         <span>By <strong style="color: #f8fafc;">{{AUTHOR}}</strong></span>
                         <span style="color: rgba(255, 255, 255, 0.3);">|</span>
-                        <span title="Estimated read time">⏱️ ~4 min read</span>
+                        <span title="Estimated read time">⏱️ {{READ_TIME}}</span>
                         <span style="color: rgba(255, 255, 255, 0.3);">|</span>
                         <span style="color: #34d399;">📚 Educational Technology</span>
                     </div>
@@ -309,27 +318,29 @@
                     style="color: #34d399;">Board</span></a>
         </div>
         <div>
+            <a href="/blog/">Blog</a>
             <a href="/privacy/">Privacy Policy</a>
             <a href="/terms/">Terms of Service</a>
             <a href="/contact/">Contact Us</a>
             <a href="/about/">About Us</a>
         </div>
         <div style="margin-top: 20px;">
-            &copy; 2026 Learning Board. All rights reserved. Built for educators.
+            &copy; 2026 LearningBoard. All rights reserved. Built for educators.
         </div>
     </footer>
 
-    <button id="back-to-top" title="Back to top">
+    <button id="back-to-top" title="Back to top" aria-label="Back to top">
         <svg viewBox="0 0 24 24">
             <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
         </svg>
     </button>
     <script>
         window.addEventListener('scroll', () => {
-            if (document.getElementById("myBar")) {
+            const bar = document.getElementById("myBar");
+            if (bar) {
                 let winScroll = document.body.scrollTop || document.documentElement.scrollTop;
                 let height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                document.getElementById("myBar").style.width = ((winScroll / height) * 100) + "%";
+                bar.style.width = (height > 0 ? ((winScroll / height) * 100) : 0) + "%";
             }
         });
         const backToTopBtn = document.getElementById('back-to-top');
@@ -346,6 +357,7 @@
             });
         }
     </script>
+    <script src="/blog/blog.js" defer></script>
     <script src="/cookie-consent.js" defer></script>
     <!-- Adsterra Social Bar -->
     <script data-cfasync="false" src="https://bauval.org/14/5a9f7d4fdb80c5b31c0509680835ed41"></script>

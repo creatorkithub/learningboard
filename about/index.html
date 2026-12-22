@@ -108,11 +108,13 @@
             background: linear-gradient(135deg, #34d399 0%, #3b82f6 100%);
             color: white;
             padding: 12px 20px;
+            border: 1px solid transparent;
             border-radius: 8px;
             font-weight: 600;
             text-decoration: none;
             text-align: center;
-            width: calc(100% - 40px);
+            width: 100%;
+            box-sizing: border-box;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
@@ -213,19 +215,21 @@
             box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .global-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 14px;
                 padding: 15px 20px;
             }
 
             .global-nav-links {
                 flex-wrap: wrap;
                 justify-content: center;
-                gap: 12px 16px;
+                gap: 10px 16px;
             }
+        }
 
+        @media (max-width: 600px) {
             footer a {
                 display: inline-block;
                 margin: 4px 10px;
@@ -293,14 +297,16 @@
     <nav class="global-nav">
         <a href="/" class="logo">Learning<span>Board</span></a>
         <div class="global-nav-links">
+            <a href="/blog/">Blog</a>
+            <a href="/about/" style="color: #34d399;">About</a>
             <a href="/privacy/">Privacy</a>
             <a href="/terms/">Terms</a>
-            <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
+            <a href="/blackboard/" class="global-nav-btn">Launch App</a>
         </div>
     </nav>
     <div class="page-wrapper">
-        <div class="main-content">
+        <main class="main-content">
             <h1>About Us</h1>
             <p><strong>Empowering Educators and Students Globally</strong></p>
             <p>Learning Board represents a new paradigm in digital education tools-one built entirely around the
@@ -340,7 +346,7 @@
 
             <p>We are constantly refining our tools to better serve the educational community. We hope LearningBoard
                 makes your remote teaching, tutoring, or brainstorming sessions smoother and more engaging.</p>
-        </div>
+        </main>
         <aside class="page-sidebar">
             <div class="sidebar-widget">
                 <h3>Try the Whiteboard</h3>
@@ -363,13 +369,14 @@
                     style="color: #34d399;">Board</span></a>
         </div>
         <div>
+            <a href="/blog/">Blog</a>
             <a href="/privacy/">Privacy Policy</a>
             <a href="/terms/">Terms of Service</a>
             <a href="/contact/">Contact Us</a>
             <a href="/about/">About Us</a>
         </div>
         <div style="margin-top: 20px;">
-            &copy; 2026 Learning Board. All rights reserved. Built for educators.
+            &copy; 2026 LearningBoard. All rights reserved. Built for educators.
         </div>
     </footer>
     <script src="/cookie-consent.js" defer></script>

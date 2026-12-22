@@ -10,8 +10,6 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style"
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
 
@@ -27,6 +25,8 @@
             margin: 0;
             padding: 0;
             width: 100%;
+            max-width: 100%;
+            overflow-x: clip;
             font-family: 'Outfit', sans-serif;
             background-color: #0b1120;
             color: #e2e8f0;
@@ -91,10 +91,10 @@
             box-shadow: 0 4px 15px rgba(52, 211, 153, 0.4);
         }
 
-        @media (max-width: 600px) {
+        @media (max-width: 768px) {
             .global-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 14px;
                 padding: 15px 20px;
             }
         }
@@ -141,9 +141,9 @@
         <a href="/" class="logo">Learning<span>Board</span></a>
         <div class="global-nav-links">
             <a href="/blog/" style="color: #34d399;">Blog</a>
+            <a href="/about/">About</a>
             <a href="/privacy/">Privacy</a>
             <a href="/terms/">Terms</a>
-            <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
             <a href="/blackboard/" class="global-nav-btn">Launch App</a>
         </div>
@@ -151,7 +151,7 @@
 
     <main class="blog-container">
         <!-- Adsterra Banner 728x90 -->
-        <div class="adsterra-banner-wrap" aria-label="Advertisement" style="width:100%;max-width:760px;min-height:90px;margin:0 auto 32px auto;display:flex;justify-content:center;align-items:center;overflow-x:auto;box-sizing:border-box;">
+        <div class="adsterra-banner-wrap" aria-label="Advertisement" style="width:100%;max-width:100%;min-height:0;margin:0 auto 24px auto;display:flex;justify-content:center;align-items:center;overflow-x:auto;box-sizing:border-box;">
             <script>
                 atOptions = {
                     'key' : '64eb6d45d3b01babb7df7c90fbea4494',
@@ -184,17 +184,18 @@
                     style="color: #34d399;">Board</span></a>
         </div>
         <div>
+            <a href="/blog/">Blog</a>
             <a href="/privacy/">Privacy Policy</a>
             <a href="/terms/">Terms of Service</a>
             <a href="/contact/">Contact Us</a>
             <a href="/about/">About Us</a>
         </div>
         <div style="margin-top: 20px;">
-            &copy; 2026 Learning Board. Built for educators.
+            &copy; 2026 LearningBoard. All rights reserved. Built for educators.
         </div>
     </footer>
 
-    <button id="back-to-top" title="Back to top">
+    <button id="back-to-top" title="Back to top" aria-label="Back to top">
         <svg viewBox="0 0 24 24">
             <path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z" />
         </svg>
