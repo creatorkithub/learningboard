@@ -124,6 +124,24 @@
             background-color: #cbd5e1;
         }
 
+        body.border-ready .alu-frame,
+        body.border-ready #app-container::after {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.border-ready .alu-frame,
+            body.border-ready #app-container::after {
+                transition: none;
+            }
+        }
+
+        body.no-border .alu-frame,
+        body.no-border #app-container::after {
+            opacity: 0;
+            visibility: hidden;
+        }
+
         .horizontal {
             left: 0;
             right: 0;
@@ -856,14 +874,14 @@
         /* --- BOTTOM SCROLL INFO HINT BUTTON --- */
         #scroll-info-hint {
             position: absolute;
-            bottom: 12px;
+            bottom: 8px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 10;
             display: flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 12px;
+            gap: 4px;
+            padding: 3px 10px;
             border-radius: 20px;
             background: rgba(15, 23, 42, 0.86);
             backdrop-filter: blur(12px);
@@ -871,7 +889,7 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             box-shadow: 0 4px 15px rgba(15, 23, 42, 0.28);
             color: #f8fafc;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 500;
             letter-spacing: 0.3px;
             cursor: pointer;
@@ -903,11 +921,11 @@
             }
 
             40% {
-                transform: translateX(-50%) translateY(4px);
+                transform: translateX(-50%) translateY(3px);
             }
 
             60% {
-                transform: translateX(-50%) translateY(2px);
+                transform: translateX(-50%) translateY(1.5px);
             }
         }
 
@@ -983,6 +1001,22 @@
             box-shadow: 0 10px 32px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
             align-items: center;
             transition: all 0.3s ease;
+        }
+
+        #btn-border {
+            color: #cbd5e1;
+            padding: 6px 8px;
+        }
+
+        #btn-border.is-border-hidden {
+            color: #a7f3d0;
+            background: rgba(52, 211, 153, 0.16);
+            border-color: rgba(52, 211, 153, 0.38);
+        }
+
+        #btn-border.is-border-hidden:hover {
+            color: #d1fae5;
+            background: rgba(52, 211, 153, 0.24);
         }
 
         #fullscreen-container.drawing-hidden {
@@ -2005,18 +2039,18 @@
         /* --- SLIDE NAVIGATOR --- */
         #slide-navigator {
             position: absolute;
-            bottom: 58px;
+            bottom: 38px;
             left: 50%;
             transform: translateX(-50%);
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 8px;
             z-index: 90;
             background: rgba(248, 250, 252, 0.88);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            padding: 10px 15px;
-            border-radius: 16px;
+            padding: 5px 8px;
+            border-radius: 12px;
             border: 1px solid rgba(0, 0, 0, 0.1);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
             max-width: 90vw;
@@ -2060,11 +2094,12 @@
         }
 
         .slide-thumb {
-            width: 70px;
-            height: 40px;
+            width: 56px;
+            height: 32px;
+            box-sizing: border-box;
             background: #f1f5f9;
             border: 2px solid rgba(15, 23, 42, 0.25);
-            border-radius: 8px;
+            border-radius: 7px;
             cursor: pointer;
             position: relative;
             flex-shrink: 0;
@@ -2074,12 +2109,12 @@
         }
 
         .slide-thumb:hover {
-            transform: scale(1.05);
+            transform: scale(1.04);
         }
 
         .slide-thumb.active {
             border-color: #3b82f6;
-            transform: scale(1.1);
+            transform: scale(1.06);
         }
 
         .slide-thumb.drag-over {
@@ -2106,13 +2141,13 @@
         }
 
         .slide-thumb-label.is-number {
-            left: 5px;
+            left: 4px;
             right: auto;
-            bottom: 3px;
+            bottom: 2px;
             padding: 0;
             background: none;
             color: rgba(15, 23, 42, 0.72);
-            font-size: 9.5px;
+            font-size: 8.5px;
             font-weight: 700;
             line-height: 1;
             text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
@@ -2129,12 +2164,12 @@
             background: rgba(0, 0, 0, 0.6);
             color: #fff;
             border-radius: 4px;
-            width: 22px;
-            height: 22px;
+            width: 18px;
+            height: 18px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 14px;
+            font-size: 12px;
             cursor: pointer;
             border: none;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
@@ -2219,14 +2254,15 @@
             background: rgba(0, 0, 0, 0.05);
             color: #334155;
             border: 1px dashed rgba(0, 0, 0, 0.4);
-            border-radius: 8px;
-            width: 70px;
-            height: 40px;
+            border-radius: 7px;
+            width: 56px;
+            height: 32px;
+            box-sizing: border-box;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            font-size: 20px;
+            font-size: 17px;
             transition: all 0.2s;
             flex-shrink: 0;
 
@@ -2240,9 +2276,9 @@
 
         @media (max-width: 600px) {
             #slide-navigator {
-                bottom: 50px;
-                padding: 6px 10px;
-                gap: 8px;
+                bottom: 40px;
+                padding: 4px 6px;
+                gap: 6px;
 
                 z-index: 999999 !important;
                 pointer-events: auto !important;
@@ -2250,8 +2286,8 @@
 
             .slide-thumb,
             .slide-add-btn {
-                width: 50px;
-                height: 30px;
+                width: 46px;
+                height: 26px;
 
                 z-index: 999999 !important;
                 pointer-events: auto !important;
@@ -2295,6 +2331,13 @@
 
 
 <body>
+    <script>
+        try {
+            if (localStorage.getItem('lb-border-whiteboard') === 'false') {
+                document.body.classList.add('no-border');
+            }
+        } catch (e) { /* Ignore storage restrictions */ }
+    </script>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M8WDT49P" height="0" width="0"
             style="display:none;visibility:hidden"></iframe></noscript>
@@ -2451,6 +2494,19 @@
                 style="padding: 6px 8px; color: #cbd5e1;">
                 <svg class="icon" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z" />
+                </svg>
+            </button>
+            <div class="sep" style="height: 18px; margin: 0 2px;"></div>
+            <button class="tool-btn" id="btn-border" type="button" title="Hide Border (B)" aria-label="Hide board border" aria-pressed="false">
+                <svg class="icon" id="border-icon-on" viewBox="0 0 24 24" aria-hidden="true"
+                    style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;">
+                    <rect x="3" y="3" width="18" height="18" rx="3" />
+                    <rect x="7" y="7" width="10" height="10" rx="1" stroke-opacity="0.55" />
+                </svg>
+                <svg class="icon" id="border-icon-off" viewBox="0 0 24 24" aria-hidden="true"
+                    style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: none;">
+                    <rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="3 3" />
+                    <line x1="4" y1="20" x2="20" y2="4" />
                 </svg>
             </button>
             <div class="sep" style="height: 18px; margin: 0 2px;"></div>
@@ -3885,6 +3941,51 @@
         }
 
 
+        // Board Border Toggle (persisted separately for whiteboard)
+        const BORDER_STORAGE_KEY = 'lb-border-whiteboard';
+        const btnBorder = document.getElementById('btn-border');
+        const borderIconOn = document.getElementById('border-icon-on');
+        const borderIconOff = document.getElementById('border-icon-off');
+        let borderVisible = true;
+        try {
+            borderVisible = localStorage.getItem(BORDER_STORAGE_KEY) !== 'false';
+        } catch (e) {
+            borderVisible = true;
+        }
+
+        function updateBorderUI() {
+            document.body.classList.toggle('no-border', !borderVisible);
+            if (!btnBorder) return;
+            btnBorder.classList.toggle('is-border-hidden', !borderVisible);
+            btnBorder.setAttribute('aria-pressed', String(!borderVisible));
+            btnBorder.title = borderVisible ? 'Hide Border (B)' : 'Show Border (B)';
+            if (borderIconOn) borderIconOn.style.display = borderVisible ? 'block' : 'none';
+            if (borderIconOff) borderIconOff.style.display = borderVisible ? 'none' : 'block';
+        }
+
+        if (btnBorder) {
+            btnBorder.onclick = (e) => {
+                e.stopPropagation();
+                borderVisible = !borderVisible;
+                try {
+                    localStorage.setItem(BORDER_STORAGE_KEY, String(borderVisible));
+                } catch (err) {
+                    // Ignore storage restrictions
+                }
+                updateBorderUI();
+            };
+        }
+        updateBorderUI();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            document.body.classList.add('border-ready');
+        }));
+
+        window.addEventListener('storage', (e) => {
+            if (e.key !== BORDER_STORAGE_KEY) return;
+            borderVisible = e.newValue !== 'false';
+            updateBorderUI();
+        });
+
         document.getElementById('btn-fullscreen').onclick = () => {
             if (!document.fullscreenElement) {
                 document.documentElement.requestFullscreen().catch(err => {
@@ -3940,6 +4041,7 @@
                     case 'c': document.getElementById('btn-chalk').click(); break;
                     case 'e': document.getElementById('btn-eraser').click(); break;
                     case 'x': document.getElementById('btn-clear').click(); break;
+                    case 'b': if (!e.repeat && btnBorder) btnBorder.click(); break;
                     case 'f': document.getElementById('btn-fullscreen').click(); break;
                     case '[':
                         if (currentTool === 'chalk') {
@@ -3992,7 +4094,7 @@
 
     <!-- Slide Navigator -->
     <div id="slide-navigator" class="idle-hidden">
-        <div id="slides-container" style="display: flex; gap: 10px;"></div>
+        <div id="slides-container" style="display: flex; gap: 6px;"></div>
         <button class="slide-add-btn" id="btn-add-slide" title="Add New Board">+</button>
     </div>
     <script src="/lib/mascot.js" data-lb-mascot="floating" data-board="whiteboard" defer></script>
