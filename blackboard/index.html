@@ -3567,6 +3567,50 @@
         let boards = []; // array of { id, dataUrl, history: [], redo: [] }
         let currentBoardIndex = 0;
         let autoSaveTimeout;
+        let actionUndoStack = [];
+        let actionRedoStack = [];
+        const MAX_DELETED_FRAMES_UNDO = 20;
+
+        function resetBoardActionStacks() {
+            actionUndoStack = [];
+            actionRedoStack = [];
+        }
+
+        function removeLastStrokeAction(stack, board) {
+            for (let i = stack.length - 1; i >= 0; i--) {
+                if (stack[i].type === 'stroke' && stack[i].board === board) {
+                    stack.splice(i, 1);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function removeFirstStrokeAction(stack, board) {
+            for (let i = 0; i < stack.length; i++) {
+                if (stack[i].type === 'stroke' && stack[i].board === board) {
+                    stack.splice(i, 1);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function pruneDeletedFrameUndoStack() {
+            let deleteCount = 0;
+            for (let i = actionUndoStack.length - 1; i >= 0; i--) {
+                if (actionUndoStack[i].type === 'delete') {
+                    deleteCount++;
+                    if (deleteCount > MAX_DELETED_FRAMES_UNDO) {
+                        actionUndoStack.splice(i, 1);
+                    }
+                }
+            }
+        }
+
+        function getBoardDisplayName(board, index) {
+            return (board && board.name) ? board.name : `Frame ${index + 1}`;
+        }
 
         function getActiveBoard() { return boards[currentBoardIndex]; }
 
@@ -3818,8 +3862,12 @@
             const undoBtn = document.getElementById('btn-undo');
             const redoBtn = document.getElementById('btn-redo');
             const isReadOnly = window.__lbShareCtrl && window.__lbShareCtrl.isReadOnly();
-            if (undoBtn) undoBtn.disabled = isReadOnly || !b || b.history.length === 0;
-            if (redoBtn) redoBtn.disabled = isReadOnly || !b || b.redo.length === 0;
+            const topUndo = actionUndoStack[actionUndoStack.length - 1];
+            const topRedo = actionRedoStack[actionRedoStack.length - 1];
+            const canUndo = (topUndo && topUndo.type === 'delete') || (b && b.history.length > 0);
+            const canRedo = (topRedo && topRedo.type === 'delete' && boards.length > 1 && boards.includes(topRedo.board)) || (b && b.redo.length > 0);
+            if (undoBtn) undoBtn.disabled = isReadOnly || !canUndo;
+            if (redoBtn) redoBtn.disabled = isReadOnly || !canRedo;
         }
 
         function switchBoard(index) {
@@ -3851,10 +3899,25 @@
 
         function deleteBoard(index) {
             if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
-            boards.splice(index, 1);
+            if (boards.length <= 1 || index < 0 || index >= boards.length) return;
+            const prevIndex = currentBoardIndex;
+            const [removed] = boards.splice(index, 1);
             if (currentBoardIndex >= index) currentBoardIndex = Math.max(0, currentBoardIndex - 1);
+            const nextIndex = currentBoardIndex;
+            actionUndoStack.push({
+                type: 'delete',
+                board: removed,
+                index,
+                prevIndex,
+                nextIndex
+            });
+            pruneDeletedFrameUndoStack();
+            actionRedoStack = [];
             switchBoard(currentBoardIndex);
             saveBoardsState();
+            if (window.__lbShareCtrl) {
+                window.__lbShareCtrl.showToast(`Deleted ${getBoardDisplayName(removed, index)} — Ctrl+Z to undo`);
+            }
         }
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -3886,8 +3949,13 @@
             b.dataUrl = dataUrl;
             if (b.history.length === 0 || b.history[b.history.length - 1] !== dataUrl) {
                 b.history.push(dataUrl);
+                if (b.history.length > 25) {
+                    b.history.shift();
+                    removeFirstStrokeAction(actionUndoStack, b);
+                }
+                actionUndoStack.push({ type: 'stroke', board: b });
+                actionRedoStack = [];
             }
-            if (b.history.length > 25) b.history.shift();
             b.redo = [];
             renderThumbnails();
             updateUndoRedoButtons();
@@ -3907,6 +3975,19 @@
 
         function undo() {
             if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
+            const topAction = actionUndoStack[actionUndoStack.length - 1];
+            if (topAction && topAction.type === 'delete') {
+                actionUndoStack.pop();
+                const insertIndex = Math.max(0, Math.min(topAction.index, boards.length));
+                boards.splice(insertIndex, 0, topAction.board);
+                actionRedoStack.push(topAction);
+                switchBoard(insertIndex);
+                saveBoardsState();
+                if (window.__lbShareCtrl) {
+                    window.__lbShareCtrl.showToast(`Restored ${getBoardDisplayName(topAction.board, insertIndex)}`);
+                }
+                return;
+            }
             const b = getActiveBoard();
             if (!b) return;
             if (b.history.length > 1) {
@@ -3914,12 +3995,16 @@
                 const prev = b.history[b.history.length - 1];
                 restoreFromHistory(prev);
                 b.dataUrl = prev;
+                removeLastStrokeAction(actionUndoStack, b);
+                actionRedoStack.push({ type: 'stroke', board: b });
                 saveBoardsState();
             } else if (b.history.length === 1) {
                 b.redo.push(b.history.pop());
                 boardRenderToken++;
                 boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
                 b.dataUrl = '';
+                removeLastStrokeAction(actionUndoStack, b);
+                actionRedoStack.push({ type: 'stroke', board: b });
                 saveBoardsState();
             }
             renderThumbnails();
@@ -3928,6 +4013,30 @@
 
         function redo() {
             if (window.__lbShareCtrl && window.__lbShareCtrl.nudgeReadOnly()) return;
+            const topRedo = actionRedoStack[actionRedoStack.length - 1];
+            if (topRedo && topRedo.type === 'delete') {
+                const removeIndex = boards.indexOf(topRedo.board);
+                if (boards.length > 1 && removeIndex !== -1) {
+                    actionRedoStack.pop();
+                    boards.splice(removeIndex, 1);
+                    if (currentBoardIndex === removeIndex) {
+                        currentBoardIndex = Math.max(0, Math.min(topRedo.nextIndex, boards.length - 1));
+                    } else if (currentBoardIndex > removeIndex) {
+                        currentBoardIndex--;
+                    }
+                    actionUndoStack.push(topRedo);
+                    pruneDeletedFrameUndoStack();
+                    switchBoard(currentBoardIndex);
+                    saveBoardsState();
+                    if (window.__lbShareCtrl) {
+                        window.__lbShareCtrl.showToast(`Deleted ${getBoardDisplayName(topRedo.board, removeIndex)}`);
+                    }
+                } else {
+                    actionRedoStack.pop();
+                    updateUndoRedoButtons();
+                }
+                return;
+            }
             const b = getActiveBoard();
             if (!b) return;
             if (b.redo.length > 0) {
@@ -3935,6 +4044,8 @@
                 b.history.push(dataUrl);
                 restoreFromHistory(dataUrl);
                 b.dataUrl = dataUrl;
+                removeLastStrokeAction(actionRedoStack, b);
+                actionUndoStack.push({ type: 'stroke', board: b });
                 saveBoardsState();
             }
             renderThumbnails();
@@ -3962,6 +4073,7 @@
             }
 
             boards = [];
+            resetBoardActionStacks();
             if (savedStr) {
                 try {
                     const loaded = JSON.parse(savedStr);
@@ -4306,6 +4418,7 @@
                 getBoards: () => boards,
                 setBoards: (newBoards, activeIdx) => {
                     boards = newBoards;
+                    resetBoardActionStacks();
                     switchBoard(activeIdx);
                 },
                 getCurrentIndex: () => currentBoardIndex,
@@ -4424,6 +4537,7 @@
                         applyBoardTheme(res.boardType, true, true);
                     }
                     boards = res.boards;
+                    resetBoardActionStacks();
                     switchBoard(res.activeIndex);
                     persistBoardsNow(currentTheme);
                     if (window.__lbShareCtrl) {
